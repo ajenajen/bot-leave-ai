@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gengar Leave Bot - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="gengar-bg"></div>
+  <div class="container" style="max-width: 1400px; width: 100%;">
+    
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="gengar-emoji">😈</span>
+        <div class="title-sub">
+          <h1>Gengar Leave Bot</h1>
+          <p class="subtitle">Automated Leave & Calendar Synchronization</p>
+        </div>
+      </div>
+      <div class="header-right" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <!-- New navigation link pointing to the separated Thai Guideline page -->
+        <a href="helper.html" class="nav-btn" style="display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(168, 85, 247, 0.12); color: #c084fc; text-decoration: none; font-size: 0.8rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid rgba(168, 85, 247, 0.3); transition: all 0.2s ease;">
+          <span class="nav-icon">📖</span> Thai Guide
+        </a>
+        <div class="api-config" style="display: flex; align-items: center; gap: 0.5rem; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-color); padding: 0.4rem 0.8rem; border-radius: 10px;">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold;">API Link:</span>
+          <input type="text" id="api-base-input" placeholder="Direct (Local)" style="background: transparent; border: none; color: #fff; font-size: 0.8rem; outline: none; width: 150px; font-family: inherit;" onchange="saveApiBase()">
+        </div>
+        <div class="status-indicator">
+          <span class="status-pulse"></span>
+          <span class="status-text">System Active</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- FULL-WIDTH CONTENT LAYOUT -->
+    <main class="full-width-layout">
+      
+      <!-- TODAY'S ACTIVE LEAVES -->
+      <section class="card today-leaves-card" style="width: 100%;">
+        <div class="card-header">
+          <span class="header-icon">👤</span>
+          <h2>Who's Out Today? (Active Leaves)</h2>
+        </div>
+        <div id="today-container" class="today-container">
+          <div class="loading">Loading today's leaves...</div>
+        </div>
+      </section>
+        
+      <!-- NEW VISUAL MONTH CALENDAR CARD (FULL WIDTH) -->
+      <section class="card calendar-card" style="width: 100%;">
+        <div class="card-header calendar-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <span class="header-icon">📅</span>
+            <h2>Leaves Calendar View</h2>
+          </div>
+          <div class="calendar-nav" style="display: flex; align-items: center; gap: 0.8rem; background: rgba(0,0,0,0.2); padding: 0.3rem 0.8rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <button onclick="prevMonth()" class="cal-nav-btn" style="background: transparent; border: none; color: #fff; cursor: pointer; font-weight: bold; font-size: 1rem; padding: 0.1rem 0.4rem;">&lt;</button>
+            <span id="calendar-month-label" style="font-size: 0.85rem; font-weight: 600; font-family: 'Chakra Petch', sans-serif; min-width: 110px; text-align: center; display: inline-block;">July 2026</span>
+            <button onclick="nextMonth()" class="cal-nav-btn" style="background: transparent; border: none; color: #fff; cursor: pointer; font-weight: bold; font-size: 1rem; padding: 0.1rem 0.4rem;">&gt;</button>
+          </div>
+        </div>
+        <div id="calendar-grid-container" class="calendar-grid-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- LEAVES DASHBOARD TABLE (FULL WIDTH) -->
+      <section class="card dashboard-card" style="width: 100%;">
+        <div class="card-header dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div class="header-left">
+            <span class="header-icon">📊</span>
+            <h2>Team Leaves Dashboard</h2>
+          </div>
+          <a href="/api/leaves/export" class="excel-btn" title="Download Excel Report (Separate tabs per person)">
+            <span class="excel-icon">📥</span>
+          </a>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Search leaves (all columns)..." oninput="filterLeaves()">
+          </div>
+          <div class="select-box">
+            <select id="user-filter" onchange="filterLeaves()">
+              <option value="ALL">All Team Members</option>
+            </select>
+          </div>
+          <div class="select-box">
+            <select id="type-filter" onchange="filterLeaves()">
+              <option value="ALL">All Leave Types</option>
+              <option value="ลาป่วย">Sick Leave</option>
+              <option value="ลาพักร้อน">Vacation</option>
+              <option value="ลากิจ">Personal Leave</option>
+              <option value="ลาอื่นๆ">Other Leave</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SYMMETRIC TABLE CONTAINER -->
+        <div class="table-container">
+          <table class="leaves-table" style="table-layout: fixed; width: 100%;">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Employee</th>
+                <th style="width: 15%; text-align: center;">Command</th>
+                <th style="width: 22%; text-align: center;">Leave Dates</th>
+                <th style="width: 12%; text-align: center;">Duration</th>
+                <th style="width: 14%; text-align: center;">Type</th>
+                <th style="width: 12%;">Reason</th>
+              </tr>
+            </thead>
+            <tbody id="leaves-tbody">
+              <tr>
+                <td colspan="6" class="loading-cell">Loading dashboard...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>© 2026 Gengar Leave Bot. Powered by Node.js, Express & discord.js</p>
+    </footer>
+  </div>
+
+  <!-- NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- EXTRACTED MAIN CODE -->
+  <script src="dashboard.js"></script>
+</body>
+</html>

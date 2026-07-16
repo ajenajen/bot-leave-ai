@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gengar Leave Bot - คู่มือการใช้งาน</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="gengar-bg"></div>
+  <div class="container" style="max-width: 900px; padding: 2rem 1rem;">
+    
+    <!-- HEADER -->
+    <header class="app-header" style="margin-bottom: 2rem;">
+      <div class="logo-area">
+        <span class="gengar-emoji">😈</span>
+        <div class="title-sub">
+          <h1>Gengar Leave Bot</h1>
+          <p class="subtitle">คู่มือการใช้งานบอทลางานอัตโนมัติ</p>
+        </div>
+      </div>
+      <a href="index.html" class="excel-btn" style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border-color: rgba(168, 85, 247, 0.3); width: auto; height: auto; padding: 0.4rem 1rem; gap: 0.5rem;" title="กลับสู่หน้าแดชบอร์ดหลัก">
+        <span>📊</span> Back to Dashboard
+      </a>
+    </header>
+
+    <!-- MAIN CARD -->
+    <main>
+      <section class="card guideline-card" style="width: 100%;">
+        <div class="card-header">
+          <span class="header-icon">📖</span>
+          <h2>คู่มือการใช้คำสั่งลา (Discord Slash Commands)</h2>
+        </div>
+        <p class="card-intro">พิมพ์คำสั่งเหล่านี้ในช่องแชท Discord ของคุณ เพื่อบันทึกวันลาเข้าระบบโดยอัตโนมัติ</p>
+
+        <!-- COMMAND 1 -->
+        <div class="command-block">
+          <div class="command-title-row">
+            <span class="cmd-badge">คำสั่งลา 1 วัน</span>
+            <code>/ลา</code>
+          </div>
+          <p class="command-desc">ใช้สำหรับลางานระยะสั้น 1 วัน หรือครึ่งวัน สามารถเลือกวันจากคำแนะนำ Autocomplete ได้</p>
+          <div class="code-box">
+            <span class="code-text" id="cmd-la">/ลา date:[วันที่] period:[ช่วงเวลา] type:[ประเภท] reason:[เหตุผล]</span>
+            <button class="copy-btn" onclick="copyToClipboard('cmd-la')">คัดลอก</button>
+          </div>
+          <div class="params-list">
+            <div class="param-item">
+              <strong class="param-name">date:</strong>
+              <span class="param-detail">วันที่ต้องการลา รูปแบบ <code>DD/MM/YYYY</code> (เช่น 12/06/2026) หรือเลือกจากวันแนะนำ</span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">period:</strong>
+              <span class="param-detail"><code>เต็มวัน (09:00 - 18:00)</code>, <code>ครึ่งวันเช้า (09:00 - 12:00)</code>, <code>ครึ่งวันหลัง (13:00 - 18:00)</code></span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">type:</strong>
+              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอื่นๆ</code></span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">reason:</strong>
+              <span class="param-detail">เหตุผลของการลาเพิ่มเติม (ระบุหรือไม่ก็ได้)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMMAND 2 -->
+        <div class="command-block">
+          <div class="command-title-row">
+            <span class="cmd-badge cmd-badge-long">คำสั่งลาหลายวัน</span>
+            <code>/ลายาว</code>
+          </div>
+          <p class="command-desc">ใช้สำหรับการลางานต่อเนื่องหลายวัน โดยกำหนดวันเริ่มต้นและวันสิ้นสุดอย่างชัดเจน</p>
+          <div class="code-box">
+            <span class="code-text" id="cmd-la-yao">/ลายาว start-date:[วันเริ่ม] end-date:[วันสิ้นสุด] type:[ประเภท] reason:[เหตุผล]</span>
+            <button class="copy-btn" onclick="copyToClipboard('cmd-la-yao')">คัดลอก</button>
+          </div>
+          <div class="params-list">
+            <div class="param-item">
+              <strong class="param-name">start-date:</strong>
+              <span class="param-detail">วันที่เริ่มต้นลา รูปแบบ <code>DD/MM/YYYY</code></span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">end-date:</strong>
+              <span class="param-detail">วันที่สิ้นสุดการลา รูปแบบ <code>DD/MM/YYYY</code> (ต้องไม่ย้อนหลังวันเริ่ม)</span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">type:</strong>
+              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอื่นๆ</code></span>
+            </div>
+            <div class="param-item">
+              <strong class="param-name">reason:</strong>
+              <span class="param-detail">เหตุผลของการลาเพิ่มเติม (ระบุหรือไม่ก็ได้)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIELD DESCRIPTIONS (From requirement.md!) -->
+        <div class="card-header" style="margin-top: 2rem;">
+          <span class="header-icon">📑</span>
+          <h2>รายละเอียดฟิลด์ข้อมูล (Field Descriptions)</h2>
+        </div>
+        <p class="card-intro">ตารางรายละเอียดฟิลด์กำหนดต่างๆ เพื่อการระบุข้อมูลลาที่สมบูรณ์และถูกต้อง</p>
+
+        <div class="table-container" style="margin-top: 1rem;">
+          <table class="leaves-table" style="table-layout: fixed; width: 100%;">
+            <thead>
+              <tr>
+                <th style="width: 25%; text-align: left; padding-left: 1.2rem;">ฟิลด์ (Field)</th>
+                <th style="width: 25%; text-align: center;">ความจำเป็น</th>
+                <th style="width: 50%; text-align: left; padding-left: 1.2rem;">รายละเอียดข้อจำกัด (Descriptions)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`date`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-sick" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem;">จำเป็นเฉพาะ /ลา</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">วันที่ลาในรูปแบบ <code>DD/MM/YYYY</code> (เช่น <code>12/06/2026</code>) หรือเลือกจากวันแนะนำ Autocomplete มีระบบสลับปี พ.ศ. ไป ค.ศ. อัตโนมัติ</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`start-date`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-sick" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem;">จำเป็นเฉพาะ /ลายาว</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">วันที่เริ่มต้นการลา รูปแบบ <code>DD/MM/YYYY</code></td>
+              </tr>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`end-date`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-sick" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem;">จำเป็นเฉพาะ /ลายาว</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">วันที่สิ้นสุดการลา รูปแบบ <code>DD/MM/YYYY</code> (ต้องไม่ย้อนหลังวันเริ่ม)</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`period`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-sick" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem;">จำเป็นเฉพาะ /ลา</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">ช่วงเวลาที่ต้องการลา: <strong>เต็มวัน</strong> (09:00 - 18:00), <strong>ครึ่งวันเช้า</strong> (09:00 - 12:00), หรือ <strong>ครึ่งวันหลัง</strong> (13:00 - 18:00)</td>
+              </tr>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`type`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-personal" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem; color:#fff; background:rgba(251,191,36,0.3); border-color:rgba(251,191,36,0.5);">จำเป็น</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">ประเภทของการลา: <strong>ลาป่วย</strong>, <strong>ลาพักร้อน</strong>, <strong>ลากิจ (บังคับใส่เหตุผล)</strong>, หรือ <strong>ลาอื่นๆ (บังคับใส่เหตุผล)</strong></td>
+              </tr>
+              <tr>
+                <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`reason`</td>
+                <td style="text-align: center;"><span class="leave-type-pill type-other" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem;">ระบุหรือไม่ก็ได้</span></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">เหตุผลเพิ่มเติม หรือหมายเหตุกิจกรรมวันลาที่ชัดเจน (จำเป็นต้องระบุหากเลือกประเภทเป็นลากิจหรือลาอื่นๆ)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>© 2026 Gengar Leave Bot. Powered by Node.js, Express & discord.js</p>
+    </footer>
+  </div>
+
+  <!-- NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- EXTRACTED MAIN CODE -->
+  <script src="dashboard.js"></script>
+</body>
+</html>
