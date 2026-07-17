@@ -48,8 +48,14 @@ export class EmailService {
         startDateTime = `${leave.startDate}T13:00:00`;
         endDateTime = `${leave.startDate}T18:00:00`;
       } else {
-        startDateTime = `${leave.startDate}T09:00:00`;
-        endDateTime = `${leave.startDate}T18:00:00`;
+        startDateTime = `${leave.startDate}T00:00:00`;
+        const end = new Date(leave.startDate);
+        end.setDate(end.getDate() + 1);
+        const year = end.getFullYear();
+        const month = String(end.getMonth() + 1).padStart(2, "0");
+        const day = String(end.getDate()).padStart(2, "0");
+        endDateTime = `${year}-${month}-${day}T00:00:00`;
+        isAllDay = true;
       }
     } else {
       startDateTime = `${leave.startDate}T00:00:00`;
