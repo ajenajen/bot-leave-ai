@@ -113,10 +113,17 @@ class MsTeamsService {
             url = `https://graph.microsoft.com/v1.0/users/${leave.email}/calendar/events`;
         }
         else if (this.userId) {
-            const calendarId = await this.getOrCreateGengarCalendar(token);
-            if (!calendarId)
-                return false;
-            url = `https://graph.microsoft.com/v1.0/users/${this.userId}/calendars/${calendarId}/events`;
+            const hasCustomCalendar = !!process.env.MS_CALENDAR_NAME;
+            if (hasCustomCalendar) {
+                const calendarId = await this.getOrCreateGengarCalendar(token);
+                if (!calendarId)
+                    return false;
+                url = `https://graph.microsoft.com/v1.0/users/${this.userId}/calendars/${calendarId}/events`;
+            }
+            else {
+                url = `https://graph.microsoft.com/v1.0/users/${this.userId}/calendar/events`;
+                console.log(`📡 [MS Teams Sync] Syncing leave event directly to default main calendar of user: ${this.userId}`);
+            }
         }
         else if (this.groupId) {
             url = `https://graph.microsoft.com/v1.0/groups/${this.groupId}/calendar/events`;

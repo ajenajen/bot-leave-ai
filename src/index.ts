@@ -2,7 +2,6 @@ import app from "./server/app";
 import { startDiscordBot } from "./bot/client";
 import { deploySlashCommands } from "./bot/deploy-commands";
 import { dbService } from "./services/dbService";
-import { msTeamsService } from "./services/msTeamsService";
 import { CONFIG } from "./config";
 
 async function bootstrap() {
@@ -19,11 +18,6 @@ async function bootstrap() {
       try {
         await deploySlashCommands();
         await startDiscordBot();
-
-        // 4. Pre-warm Microsoft Teams Calendar service asynchronously on boot
-        msTeamsService.preWarm().catch((msErr) => {
-          console.error("❌ [MS Teams Sync] Background pre-warm failed:", msErr);
-        });
       } catch (botErr) {
         console.error("❌ [Discord] Background bot startup failed:", botErr);
       }

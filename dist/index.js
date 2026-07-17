@@ -7,7 +7,6 @@ const app_1 = __importDefault(require("./server/app"));
 const client_1 = require("./bot/client");
 const deploy_commands_1 = require("./bot/deploy-commands");
 const dbService_1 = require("./services/dbService");
-const msTeamsService_1 = require("./services/msTeamsService");
 const config_1 = require("./config");
 async function bootstrap() {
     try {
@@ -21,10 +20,6 @@ async function bootstrap() {
             try {
                 await (0, deploy_commands_1.deploySlashCommands)();
                 await (0, client_1.startDiscordBot)();
-                // 4. Pre-warm Microsoft Teams Calendar service asynchronously on boot
-                msTeamsService_1.msTeamsService.preWarm().catch((msErr) => {
-                    console.error("❌ [MS Teams Sync] Background pre-warm failed:", msErr);
-                });
             }
             catch (botErr) {
                 console.error("❌ [Discord] Background bot startup failed:", botErr);

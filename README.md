@@ -1,56 +1,80 @@
-# 😈 Gengar Leave Bot
+# 😈 Gengar Leave Bot (บอทลางานเกงการ์)
 
-**Gengar Leave Bot** คือระบบจัดการและรายงานวันลาของทีมแบบอัตโนมัติผ่าน Discord โดยใช้คำสั่งหลักภาษาไทยเพื่อความสะดวกและรวดเร็ว ข้อมูลวันลาจะถูกซิงก์เข้าระบบโดยอัตโนมัติ พร้อมแสดงผลผ่านแผงควบคุมบนหน้าเว็บ (Web Dashboard) สุดล้ำในธีมเกงการ์ (Gengar-themed dark purple glassmorphism) และระบบดาวน์โหลดรายงานเป็นไฟล์ Excel แยกชีตประวัติรายบุคคล
+An automated team leave logging Discord Bot and full-width Web Dashboard. Gengar Bot dispatches structured JSON emails via SMTP to trigger automated Microsoft Power Automate workflows, synchronizing events directly with Outlook calendars.
 
 ---
 
 ## 🚀 Key Features
 
-- **ภาษาไทยเป็นหลัก (Thai First Commands):** สะดวก รวดเร็ว สั่งลาผ่านแชท Discord ด้วยคำสั่ง `/ลา` และ `/ลายาว`
-- **ระบบวิเคราะห์วันที่อัจฉริยะ (Smart Year Auto-Conversion):** ตรวจจับปี พ.ศ. (พุทธศักราช เช่น `2569`) และแปลงกลับเป็น ค.ศ. (`2026`) โดยอัตโนมัติ เพื่อป้องกันผู้ใช้งานกรอกผิดพลาด
-- **ระบบแนะนำวันที่ (Autocomplete):** คำสั่ง `/ลา` จะแนะนำวันลาที่เหมาะสมโดยอัตโนมัติ (เช่น วันนี้, พรุ่งนี้, มะรืนนี้ หรือวันจันทร์หน้า)
-- **หน้าคู่มือการใช้งานและแผงควบคุมทีม (Modern Glassmorphic Web UI):**
-  - แสดงคู่มือการใช้งานคำสั่งแบบคลิกเพื่อคัดลอก (Copy-to-Clipboard)
-  - แดชบอร์ดบอกสถานะแบบเรียลไทม์ว่า "วันนี้ใครลาบ้าง?" พร้อมไฟสถานะเคลื่อนไหว
-  - ตัวกรองการค้นหารายชื่อผู้ลาและกรองตามประเภทการลาอย่างรวดเร็ว
-- **การส่งออกรายงาน Excel รายคน (Multi-Tab Excel Export):** ดาวน์โหลดรายงานสรุปยอดวันลาทั้งหมดเป็น Excel โดยจัดรูปแบบให้ออกมาเป็น **แยก 1 แผ่นงาน (Tab/Worksheet) ต่อ 1 คน** และมีหน้าประมวลภาพรวม (`Overview`) ในหน้าแรก
-- **ปลอดภัยจากข้อผิดพลาดควบคู่ (Thread-Safe File Lock):** มีการออกแบบ Queue และ Write Lock ในการอัปเดตไฟล์ฐานข้อมูล `leaves.json` เพื่อความถูกต้องสูงสุดแม้มรการทำรายการชนกันเสี้ยววินาที
+- **Thai Slash Commands:** Quick leave requests via `/ลา` (with Thai date autocomplete) and `/ลายาว` (multi-day leaves).
+- **Smart Date Parsing:** Auto-converts Thai Buddhist Era years (e.g. `2569`) to Christian Era (`2026`) and validates calendar bounds.
+- **Mandatory Reason Enforcing:** Strictly enforces reason validation for `ลากิจ` (Personal) and `ลาอื่นๆ` (Other) leaves.
+- **English-Localized Full-Width Web Dashboard:**
+  - Real-time **"Who's Out Today"** indicator.
+  - Interactive Month-based grid **Leaves Calendar View** displaying all team leaves dynamically.
+  - Detailed leaves table with **global search across all columns** and member/type filtering.
+- **Excel Spreadsheet Utility:** Group leaves into separate worksheet tabs per employee, plus a global compilation sheet.
+- **M365 / Outlook Sync:** Lightweight, secure, zero-config Outlook calendar sync via SMTP JSON email dispatching and Power Automate workflows.
 
 ---
 
-## 📂 Project Directory Layout
+## 📂 Project Directory Structure
 
 ```
 bot-leave/
-├── package.json              # ไฟล์กำหนดเวอร์ชันและการติดตั้งแพ็คเกจเสริม (Express, discord.js, xlsx)
-├── tsconfig.json             # ไฟล์ตั้งค่าสำหรับตัวรันและตัวคอมไพล์ภาษา TypeScript
-├── jest.config.js            # กำหนดสภาวะแวดล้อมสำหรับการทดสอบ (Unit Tests)
-├── PLAN.md                   # เอกสารแผนงานและการออกแบบสถาปัตยกรรม (Design Document)
-├── DEPLOY.md                 # คู่มือตั้งค่า Discord Developer Portal และการดีพลอยขึ้น Cloud เซิร์ฟเวอร์ฟรี
-├── README.md                 # เอกสารแนะนำโปรเจกต์ โครงสร้าง และวิธีการใช้งาน (ไฟล์นี้)
-├── requirement.md            # บันทึกความต้องการทางเทคนิคต้นฉบับของผู้ใช้งาน
-├── .env.example              # เทมเพลตตัวอย่างสำหรับการกรอกค่าคอนฟิก (.env)
-├── src/                      # โฟลเดอร์ซอร์สโค้ดหลัก (TypeScript Source Code)
-│   ├── index.ts              # จุดเริ่มต้นการทำธุรกรรม (Bootstrapper) เริ่มต้น DB, บอท, และ Express
-│   ├── config.ts             # โมดูลดึงค่าสภาพแวดล้อมจากไฟล์ .env อย่างปลอดภัย
-│   ├── database/             # แหล่งเก็บข้อมูลของแอปพลิเคชัน
-│   │   └── leaves.json       # ไฟล์บันทึกโครงสร้างข้อมูลประวัติวันลาทั้งหมด (ฐานข้อมูลจำลอง)
+├── package.json              # NPM package configurations
+├── tsconfig.json             # TypeScript compiler rules
+├── jest.config.js            # Jest testing configuration
+├── Dockerfile                # Secure, multi-stage production Dockerfile
+├── Makefile                  # Local and GCP Cloud Run automated task shortcuts
+├── .env.example              # Environment variables template file
+├── doc/                      # Project Documentation Folder
+│   ├── requirement.md        # Technical requirements and specifications
+│   └── deploy.md             # Detailed GCP & Power Automate setup guide
+├── src/                      # Application Source Code (TypeScript)
+│   ├── index.ts              # Entry point (boots DB, starts Express & Discord Bot)
+│   ├── config.ts             # Environment variable validation
+│   ├── database/             # Persistent JSON database (leaves.json)
 │   ├── services/
-│   │   └── dbService.ts      # เซอร์วิสจัดการ อ่าน/เขียน ข้อมูลวันลา มี Thread-Safe Promise Lock ป้องกันการเขียนทับกัน
+│   │   ├── dbService.ts      # Thread-safe local leaves JSON reader/writer
+│   │   └── emailService.ts   # SMTP structured JSON email dispatching
 │   ├── utils/
-│   │   └── dateUtils.ts      # รวมเครื่องมือคำนวณวัน, เช็คปีอธิกสุรทิน, แปลง พ.ศ. -> ค.ศ. และระบบแนะนำ Autocomplete
-│   ├── server/               # ระบบบริการหน้าเว็บและ API (Express Web Service)
-│   │   ├── app.ts            # ตัวกำหนด API Endpoint ดึงวันลา และระบบ Export Excel แยกแท็บรายคน
-│   │   └── public/           # โฟลเดอร์สำหรับบริการหน้าคู่มือและแดชบอร์ดผู้ใช้งาน (Static Files)
-│   │       ├── index.html    # หน้าโครงร่าง HTML แดชบอร์ดกระจกโปร่งแสงสไตล์เกงการ์ (Gengar Glassmorphism)
-│   │       └── style.css     # ตกแต่งแอนิเมชัน แสงเงาสีม่วง และหน้าจอแบบ Responsive บนมือถือ
-│   └── bot/                  # ระบบการเชื่อมโยงกับโปรแกรม Discord (Discord Bot Client)
-│       ├── client.ts         # ตัวรันไคลเอนต์และตัวดักจับเหตุการณ์ (Interaction Listener)
-│       ├── deploy-commands.ts# สคริปต์ลงทะเบียน Slash Commands ไปยังระบบคลาวด์ของ Discord API
-│       └── commands/         # โฟลเดอร์รวมตรรกะคำสั่งลางานหลัก
-│           ├── la.ts         # ตรรกะคำสั่ง /ลา (วันเดียว หรือครึ่งวัน) พร้อมระบบ Autocomplete วันแนะนำ
-│           └── laYao.ts      # ตรรกะคำสั่ง /ลายาว (การลาสะสมหลายวันต่อเนื่อง) พร้อมคำนวณจำนวนวันรวม
-└── tests/                    # ระบบทดสอบคุณภาพการเขียนโค้ด (Unit Tests)
-    ├── dateUtils.test.ts     # ทดสอบการสลับ พ.ศ. ค.ศ., วันที่จำกัดแต่ละเดือน และปีอธิกสุรทิน
-    └── dbService.test.ts     # ทดสอบระบบเพิ่ม/ลบวันลา, การสอดคล้องกันของการเรียงลำดับ และการเซฟข้อมูลแบบพร้อมกัน
+│   │   └── dateUtils.ts      # Date validation, leap years, BE-to-AD converter
+│   ├── server/
+│   │   ├── app.ts            # Express routing, JSON API & multi-tab Excel exporter
+│   │   └── public/           # Frontend static dashboard files
+│   │       ├── index.html    # Full-width glassmorphism dashboard UI
+│   │       ├── helper.html   # Standalone Thai instruction manual website
+│   │       ├── style.css     # Clean responsive styling stylesheet
+│   │       └── dashboard.js  # English-translated frontend Javascript logic
+│   └── bot/
+│       ├── client.ts         # Discord bot client startup & event handler
+│       ├── deploy-commands.ts# Dynamic multi-guild slash commands registrar
+│       └── commands/
+│           ├── la.ts         # /ลา Slash command & autocomplete handler
+│           └── laYao.ts      # /ลายาว Slash command handler
+└── tests/                    # Robust Unit & Integration Tests (Jest)
+    ├── dateUtils.test.ts     # Validates date formats, leaps, and BE-AD conversions
+    └── dbService.test.ts     # Validates thread-safe locks and leaves sorting
 ```
+
+---
+
+## ⚙️ Quick Start (Makefile Shortcuts)
+
+Use our pre-configured `Makefile` to quickly manage all local development and testing tasks:
+
+```bash
+make install          # Install all dependencies silently
+make test             # Execute the Jest unit test suite
+make dev              # Boot local Express server and Discord bot concurrently
+make build            # Compile TypeScript source code to /dist
+make deploy-commands  # Register slash commands to Discord API
+```
+
+---
+
+## 📖 Complete Guides
+
+- For step-by-step instructions on setting up Discord Portal, configuring GCP, and creating the Power Automate workflow, see **[doc/deploy.md](./doc/deploy.md)**.
+- For detailed technical requirements, validation rules, and specifications, see **[doc/requirement.md](./doc/requirement.md)**.

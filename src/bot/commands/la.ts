@@ -5,7 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { dbService } from "../../services/dbService";
-import { msTeamsService } from "../../services/msTeamsService";
+import { emailService } from "../../services/emailService";
 import {
   formatToThaiFriendly,
   getAutocompleteSuggestions,
@@ -45,6 +45,7 @@ export const data = new SlashCommandBuilder()
         { name: "ลาป่วย", value: "ลาป่วย" },
         { name: "ลาพักร้อน", value: "ลาพักร้อน" },
         { name: "ลากิจ", value: "ลากิจ" },
+        { name: "ลาอบรม", value: "ลาอบรม" },
         { name: "ลาอื่นๆ", value: "ลาอื่นๆ" },
       ),
   )
@@ -155,27 +156,34 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       email,
     });
 
-    // Sync with MS Teams Calendar (graceful fallback if not configured)
-    if (msTeamsService.isConfigured()) {
+    // Dispatch structured JSON email to trigger Power Automate Workflow (graceful fallback if not configured)
+    if (emailService.isConfigured()) {
       try {
-        const syncSuccess = await msTeamsService.addLeaveToCalendar(addedLeave);
-        if (syncSuccess) {
+        const emailSent = await emailService.sendLeaveEmail(addedLeave);
+        if (emailSent) {
           console.log(
-            `✅ [MS Teams Sync] Calendar sync successful for leave ID: ${addedLeave.id}`,
+            `✅ [Email Dispatch] Structured JSON email sent successfully for leave ID: ${addedLeave.id}`,
           );
         } else {
           console.error(
-            `❌ [MS Teams Sync] Calendar sync FAILED for leave ID: ${addedLeave.id}. Check Azure API permissions or logs.`,
+            `❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check your SMTP credentials.`,
           );
         }
-      } catch (msErr) {
+      } catch (emailErr) {
         console.error(
-          `❌ [MS Teams Sync] Exception caught during calendar sync for leave ID: ${addedLeave.id}:`,
-          msErr,
+          `❌ [Email Dispatch] Exception caught during email dispatch for leave ID: ${addedLeave.id}:`,
+          emailErr,
         );
       }
     } else {
-      console.warn("⚠️ [MS Teams Sync] Skipping calendar sync: Microsoft 365 credentials are not configured (MS_TENANT_ID, MS_CLIENT_ID, or MS_CLIENT_SECRET is missing).");
+      const missingKeys: string[] = [];
+      if (!process.env.SMTP_HOST) missingKeys.push("SMTP_HOST");
+      if (!process.env.SMTP_USER) missingKeys.push("SMTP_USER");
+      if (!process.env.SMTP_PASS) missingKeys.push("SMTP_PASS");
+      if (!process.env.SMTP_TO) missingKeys.push("SMTP_TO");
+      console.warn(
+        `⚠️ [Email Dispatch] Skipping email dispatch: SMTP is not configured. Missing keys: ${missingKeys.join(", ")}`,
+      );
     }
 
     // 5. Create Success Embed response (Gengar Dark Purple Theme)
@@ -200,10 +208,11 @@ export async function execute(interaction: ChatInputCommandInteraction) {
           inline: true,
         },
         { name: "🏷️ ประเภท", value: leaveType, inline: false },
-        { name: "📅 วันที่ลา", value: friendlyDate, inline: false },
-        { name: "⏱️ ช่วงเวลา", value: period, inline: false },
+        { name: "📅 วันที่ลา", value: friendlyDate, inline: true },
+        { name: "⏱️ ช่วงเวลา", value: period, inline: true },
         { name: "💬 เหตุผลเพิ่มเติม", value: reason || "-", inline: false },
       )
+      .setDescription("⚠️ **อย่าลืมลาในระบบ HR ด้วยนะ!**")
       .setFooter({ text: "😈 แปลงเข้าระบบปฏิทินของทีมโดยอัตโนมัติ" })
       .setTimestamp();
 

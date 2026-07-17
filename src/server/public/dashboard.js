@@ -350,6 +350,7 @@ function getLeaveTypeClass(type) {
     case "ลาป่วย": return "type-sick";
     case "ลาพักร้อน": return "type-vacation";
     case "ลากิจ": return "type-personal";
+    case "ลาอบรม": return "type-training";
     case "ลาอื่นๆ": return "type-other";
     default: return "";
   }
@@ -360,6 +361,7 @@ function translateLeaveType(type) {
     case "ลาป่วย": return "Sick Leave";
     case "ลาพักร้อน": return "Vacation";
     case "ลากิจ": return "Personal Leave";
+    case "ลาอบรม": return "Training";
     case "ลาอื่นๆ": return "Other Leave";
     default: return type;
   }
@@ -370,6 +372,7 @@ function translateLeaveTypeShort(type) {
     case "ลาป่วย": return "Sick";
     case "ลาพักร้อน": return "Vac";
     case "ลากิจ": return "Pers";
+    case "ลาอบรม": return "Train";
     case "ลาอื่นๆ": return "Other";
     default: return type;
   }

@@ -29,6 +29,15 @@
 
     <!-- MAIN CARD -->
     <main>
+      <!-- FRIENDLY HR WARNING CALLOUT BANNER -->
+      <div class="card" style="width: 100%; border-color: rgba(239, 68, 68, 0.25); background: rgba(239, 68, 68, 0.04); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1.2rem; padding: 1.2rem; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.1);">
+        <span style="font-size: 2.2rem; filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.45));">⚠️</span>
+        <div>
+          <h3 style="margin: 0; color: #fca5a5; font-family: 'Chakra Petch', sans-serif; font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">อย่าลืมลาในระบบ HR ด้วยนะ!</h3>
+          <p style="margin: 0.2rem 0 0 0; color: var(--text-muted); font-size: 0.88rem; line-height: 1.45;">การจองวันลาผ่านบอทเกงการ์เป็นการอัปเดตแจ้งเตือนปฏิทินของทีมงานและเพื่อนๆ เท่านั้น สมาชิกทุกคนจำเป็นต้องยื่นคำขอลาอย่างเป็นทางการในระบบ HR หลักขององค์กรด้วยทุกครั้งครับ</p>
+        </div>
+      </div>
+
       <section class="card guideline-card" style="width: 100%;">
         <div class="card-header">
           <span class="header-icon">📖</span>
@@ -58,7 +67,7 @@
             </div>
             <div class="param-item">
               <strong class="param-name">type:</strong>
-              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอื่นๆ</code></span>
+              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอบรม</code>, <code>ลาอื่นๆ</code></span>
             </div>
             <div class="param-item">
               <strong class="param-name">reason:</strong>
@@ -89,7 +98,7 @@
             </div>
             <div class="param-item">
               <strong class="param-name">type:</strong>
-              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอื่นๆ</code></span>
+              <span class="param-detail"><code>ลาป่วย</code>, <code>ลาพักร้อน</code>, <code>ลากิจ</code>, <code>ลาอบรม</code>, <code>ลาอื่นๆ</code></span>
             </div>
             <div class="param-item">
               <strong class="param-name">reason:</strong>
@@ -138,7 +147,7 @@
               <tr>
                 <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`type`</td>
                 <td style="text-align: center;"><span class="leave-type-pill type-personal" style="font-size:0.75rem; border-radius:4px; padding:0.15rem 0.4rem; color:#fff; background:rgba(251,191,36,0.3); border-color:rgba(251,191,36,0.5);">จำเป็น</span></td>
-                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">ประเภทของการลา: <strong>ลาป่วย</strong>, <strong>ลาพักร้อน</strong>, <strong>ลากิจ (บังคับใส่เหตุผล)</strong>, หรือ <strong>ลาอื่นๆ (บังคับใส่เหตุผล)</strong></td>
+                <td style="text-align: left; padding-left: 1.2rem; color: var(--text-muted); font-size: 0.85rem; white-space: normal;">ประเภทของการลา: <strong>ลาป่วย</strong>, <strong>ลาพักร้อน</strong>, <strong>ลากิจ (บังคับใส่เหตุผล)</strong>, <strong>ลาอบรม</strong>, หรือ <strong>ลาอื่นๆ (บังคับใส่เหตุผล)</strong></td>
               </tr>
               <tr>
                 <td style="text-align: left; padding-left: 1.2rem;" class="field-name">`reason`</td>

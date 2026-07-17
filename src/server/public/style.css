@@ -16,6 +16,7 @@
   --vacation-color: #2dd4bf;
   --personal-color: #fbbf24;
   --other-color: #c084fc;
+  --training-color: #38bdf8;
 }
 
 * {
@@ -483,6 +484,15 @@ code {
   color: #e9d5ff;
 }
 
+.today-leave-badge.type-training {
+  border-left-color: var(--training-color);
+  background: rgba(56, 189, 248, 0.03);
+}
+.today-leave-badge.type-training .badge-type {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+}
+
 
 /* LEAVES TABLE & DASHBOARD */
 .dashboard-header {
@@ -648,6 +658,12 @@ code {
   background: rgba(192, 132, 252, 0.15);
   border-left-color: var(--other-color);
   color: #e9d5ff;
+}
+
+.calendar-indicator-dot.type-training {
+  background: rgba(56, 189, 248, 0.15);
+  border-left-color: var(--training-color);
+  color: #bae6fd;
 }
 
 /* TABLE CELLS SYMMETRY */
@@ -839,6 +855,12 @@ code {
   background-color: rgba(192, 132, 252, 0.15);
   color: #e9d5ff;
   border: 1px solid rgba(192, 132, 252, 0.3);
+}
+
+.leave-type-pill.type-training {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
 .date-cell {

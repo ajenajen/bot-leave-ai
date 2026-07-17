@@ -4,7 +4,7 @@ exports.data = void 0;
 exports.execute = execute;
 const discord_js_1 = require("discord.js");
 const dbService_1 = require("../../services/dbService");
-const msTeamsService_1 = require("../../services/msTeamsService");
+const emailService_1 = require("../../services/emailService");
 const dateUtils_1 = require("../../utils/dateUtils");
 // Slash Command Builder
 exports.data = new discord_js_1.SlashCommandBuilder()
@@ -22,7 +22,7 @@ exports.data = new discord_js_1.SlashCommandBuilder()
     .setName("type")
     .setDescription("ประเภทของการลา")
     .setRequired(true)
-    .addChoices({ name: "ลาป่วย", value: "ลาป่วย" }, { name: "ลาพักร้อน", value: "ลาพักร้อน" }, { name: "ลากิจ", value: "ลากิจ" }, { name: "ลาอื่นๆ", value: "ลาอื่นๆ" }))
+    .addChoices({ name: "ลาป่วย", value: "ลาป่วย" }, { name: "ลาพักร้อน", value: "ลาพักร้อน" }, { name: "ลากิจ", value: "ลากิจ" }, { name: "ลาอบรม", value: "ลาอบรม" }, { name: "ลาอื่นๆ", value: "ลาอื่นๆ" }))
     .addStringOption((option) => option
     .setName("reason")
     .setDescription("เหตุผลเพิ่มเติม หรือหมายเหตุที่ชัดเจน")
@@ -112,23 +112,32 @@ async function execute(interaction) {
             reason,
             email,
         });
-        // Sync with MS Teams Calendar (graceful fallback if not configured)
-        if (msTeamsService_1.msTeamsService.isConfigured()) {
+        // Dispatch structured JSON email to trigger Power Automate Workflow (graceful fallback if not configured)
+        if (emailService_1.emailService.isConfigured()) {
             try {
-                const syncSuccess = await msTeamsService_1.msTeamsService.addLeaveToCalendar(addedLeave);
-                if (syncSuccess) {
-                    console.log(`✅ [MS Teams Sync] Calendar sync successful for leave ID: ${addedLeave.id}`);
+                const emailSent = await emailService_1.emailService.sendLeaveEmail(addedLeave);
+                if (emailSent) {
+                    console.log(`✅ [Email Dispatch] Structured JSON email sent successfully for leave ID: ${addedLeave.id}`);
                 }
                 else {
-                    console.error(`❌ [MS Teams Sync] Calendar sync FAILED for leave ID: ${addedLeave.id}. Check Azure API permissions or logs.`);
+                    console.error(`❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check your SMTP credentials.`);
                 }
             }
-            catch (msErr) {
-                console.error(`❌ [MS Teams Sync] Exception caught during calendar sync for leave ID: ${addedLeave.id}:`, msErr);
+            catch (emailErr) {
+                console.error(`❌ [Email Dispatch] Exception caught during email dispatch for leave ID: ${addedLeave.id}:`, emailErr);
             }
         }
         else {
-            console.warn("⚠️ [MS Teams Sync] Skipping calendar sync: Microsoft 365 credentials are not configured (MS_TENANT_ID, MS_CLIENT_ID, or MS_CLIENT_SECRET is missing).");
+            const missingKeys = [];
+            if (!process.env.SMTP_HOST)
+                missingKeys.push("SMTP_HOST");
+            if (!process.env.SMTP_USER)
+                missingKeys.push("SMTP_USER");
+            if (!process.env.SMTP_PASS)
+                missingKeys.push("SMTP_PASS");
+            if (!process.env.SMTP_TO)
+                missingKeys.push("SMTP_TO");
+            console.warn(`⚠️ [Email Dispatch] Skipping email dispatch: SMTP is not configured. Missing keys: ${missingKeys.join(", ")}`);
         }
         // 7. Calculate duration in days
         const duration = (0, dateUtils_1.getDurationDays)(isoStart, isoEnd);
@@ -150,11 +159,12 @@ async function execute(interaction) {
             name: "👤 ผู้ลา",
             value: `**${displayName}** (@${username})`,
             inline: true,
-        }, { name: "🏷️ ประเภท", value: leaveType, inline: false }, { name: "📅 วันที่เริ่มลา", value: friendlyStart, inline: false }, { name: "📅 วันที่สิ้นสุด", value: friendlyEnd, inline: false }, {
+        }, { name: "🏷️ ประเภท", value: leaveType, inline: false }, { name: "📅 วันที่เริ่มลา", value: friendlyStart, inline: true }, { name: "📅 วันที่สิ้นสุด", value: friendlyEnd, inline: true }, {
             name: "⏱️ ระยะเวลารวม",
             value: `**${duration} วัน** (เต็มวัน)`,
             inline: false,
         }, { name: "💬 เหตุผลเพิ่มเติม", value: reason || "-", inline: false })
+            .setDescription("⚠️ **อย่าลืมลาในระบบ HR ด้วยนะ!**")
             .setFooter({ text: "😈 ซิงก์เข้าระบบปฏิทินของทีมและแดชบอร์ดอัตโนมัติ" })
             .setTimestamp();
         await interaction.editReply({ embeds: [successEmbed] });
