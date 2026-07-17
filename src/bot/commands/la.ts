@@ -89,7 +89,15 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   // This guarantees immunity against Cloud Run Cold Starts.
   try {
     await interaction.deferReply();
-  } catch (deferErr) {
+  } catch (deferErr: any) {
+    // If interaction is already expired/aborted, there's nothing we can do
+    if (deferErr?.name === "AbortError" || deferErr?.code === 10062) {
+      console.warn(
+        "⚠️ Interaction expired before deferReply:",
+        deferErr.message,
+      );
+      return;
+    }
     console.error("❌ Failed to defer reply:", deferErr);
     return;
   }
@@ -141,8 +149,36 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   const username = interaction.user.username;
   const userId = interaction.user.id;
 
+  // 5. Check for duplicate leave
+  const duplicateLeave = await dbService.checkDuplicateLeave(
+    userId,
+    isoDate,
+    isoDate,
+    leaveType,
+  );
+
+  if (duplicateLeave) {
+    const friendlyDuplicateDate = formatToThaiFriendly(
+      duplicateLeave.startDate,
+    );
+    const duplicateEmbed = new EmbedBuilder()
+      .setColor("#f97316") // Orange warning
+      .setTitle("⚠️ การลาซ้ำ!")
+      .setDescription(
+        `คุณมีการลา**${leaveType}**ในวัน**${friendlyDuplicateDate}**แล้ว\n\n❌ ไม่สามารถลาซ้ำวันเดิมและประเภทเดียวกันได้`,
+      )
+      .addFields(
+        { name: "📅 วันที่มีการลาสอบแล้ว", value: friendlyDuplicateDate },
+        { name: "🏷️ ประเภท", value: duplicateLeave.leaveType },
+        { name: "⏱️ ช่วงเวลา", value: duplicateLeave.period },
+      )
+      .setFooter({ text: "บอทลางานเกงการ์ 😈" });
+
+    return interaction.editReply({ embeds: [duplicateEmbed] });
+  }
+
   try {
-    // 4. Save Leave entry to database
+    // 6. Save Leave entry to database
     const addedLeave = await dbService.addLeave({
       userId,
       username,
@@ -216,9 +252,23 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       .setFooter({ text: "😈 แปลงเข้าระบบปฏิทินของทีมโดยอัตโนมัติ" })
       .setTimestamp();
 
-    await interaction.editReply({ embeds: [successEmbed] });
+    try {
+      await interaction.editReply({ embeds: [successEmbed] });
+    } catch (editErr: any) {
+      if (editErr?.name === "AbortError" || editErr?.code === 10062) {
+        console.warn(
+          "⚠️ Could not send success message (interaction expired):",
+          editErr.message,
+        );
+      } else {
+        console.error("Error sending success response:", editErr);
+      }
+    }
   } catch (err: any) {
-    if (err?.code === 10062) return; // Silent return if interaction already expired globally
+    if (err?.code === 10062 || err?.name === "AbortError") {
+      console.warn("⚠️ Interaction expired during processing:", err.message);
+      return;
+    }
 
     console.error("Error saving leave from /ลา:", err);
     try {
@@ -226,6 +276,10 @@ export async function execute(interaction: ChatInputCommandInteraction) {
         content:
           "⚠️ มีข้อผิดพลาดในระบบฐานข้อมูล ไม่สามารถบันทึกวันลาได้ กรุณาติดต่อผู้ดูแลระบบ",
       });
-    } catch (ignore) {}
+    } catch (editErr: any) {
+      if (editErr?.name !== "AbortError" && editErr?.code !== 10062) {
+        console.error("Failed to send error message:", editErr);
+      }
+    }
   }
 }

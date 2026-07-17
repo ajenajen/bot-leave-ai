@@ -28,14 +28,16 @@ export async function startDiscordBot(): Promise<Client | null> {
       if (interaction.isChatInputCommand()) {
         const { commandName } = interaction;
 
-        console.log(`🤖 Command /${commandName} called by @${interaction.user.username}`);
+        console.log(
+          `🤖 Command /${commandName} called by @${interaction.user.username}`,
+        );
 
         if (commandName === "ลา") {
           await laCommand.execute(interaction);
         } else if (commandName === "ลายาว") {
           await laYaoCommand.execute(interaction);
         }
-      } 
+      }
       // 2. Handle Autocomplete queries
       else if (interaction.isAutocomplete()) {
         const { commandName } = interaction;
@@ -45,13 +47,16 @@ export async function startDiscordBot(): Promise<Client | null> {
         }
       }
     } catch (err: any) {
-      // Ignore "Unknown interaction" (code 10062) which is a harmless Discord API timeout.
-      // This happens when a user types quickly (causing Discord to cancel older autocomplete requests)
-      // or during a server Cold Start (where container boot time exceeds Discord's 3-second response window).
-      if (err?.code === 10062) {
+      // Ignore "Unknown interaction" (code 10062) and AbortError
+      // code 10062: Discord API timeout (user types quickly, Cold Start >3s)
+      // AbortError: Interaction cancelled or timed out before deferReply
+      if (err?.code === 10062 || err?.name === "AbortError") {
         return; // Silent bypass to prevent log pollution
       }
-      console.error("❌ [Bot] Exception caught during interaction processing:", err);
+      console.error(
+        "❌ [Bot] Exception caught during interaction processing:",
+        err,
+      );
     }
   });
 
@@ -59,7 +64,10 @@ export async function startDiscordBot(): Promise<Client | null> {
     await client.login(CONFIG.DISCORD_TOKEN);
     return client;
   } catch (err) {
-    console.error("❌ [Bot] Failed to login to Discord Gateway. Check your DISCORD_TOKEN:", err);
+    console.error(
+      "❌ [Bot] Failed to login to Discord Gateway. Check your DISCORD_TOKEN:",
+      err,
+    );
     return null;
   }
 }

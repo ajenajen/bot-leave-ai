@@ -40,7 +40,8 @@ class DbService {
     dbPath;
     writeLock = Promise.resolve();
     constructor(customDbPath) {
-        this.dbPath = customDbPath || path.join(process.cwd(), "database/leaves.json");
+        this.dbPath =
+            customDbPath || path.join(process.cwd(), "database/leaves.json");
     }
     /**
      * Initializes the database directory and file if they do not exist.
@@ -103,6 +104,25 @@ class DbService {
         finally {
             releaseLock(); // Release lock for the next operation
         }
+    }
+    /**
+     * Checks for duplicate leave requests by userId, leaveType, and date range.
+     * Returns the conflicting leave if found, null otherwise.
+     */
+    async checkDuplicateLeave(userId, startDate, endDate, leaveType) {
+        const leaves = await this.getAllLeaves();
+        // Find a leave that matches: same userId, same leaveType, and overlapping dates
+        const duplicate = leaves.find((leave) => {
+            if (leave.userId !== userId || leave.leaveType !== leaveType) {
+                return false;
+            }
+            // Check for date overlap
+            // Two date ranges overlap if: start1 <= end2 AND start2 <= end1
+            const leaveStart = leave.startDate;
+            const leaveEnd = leave.endDate;
+            return startDate <= leaveEnd && leaveStart <= endDate;
+        });
+        return duplicate || null;
     }
     /**
      * Deletes a leave entry by ID (useful for cancellation or management). Thread-safe.

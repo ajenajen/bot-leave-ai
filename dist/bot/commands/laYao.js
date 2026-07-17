@@ -41,6 +41,11 @@ async function execute(interaction) {
         await interaction.deferReply();
     }
     catch (deferErr) {
+        // If interaction is already expired/aborted, there's nothing we can do
+        if (deferErr?.name === "AbortError" || deferErr?.code === 10062) {
+            console.warn("⚠️ Interaction expired before deferReply:", deferErr.message);
+            return;
+        }
         console.error("❌ Failed to defer reply:", deferErr);
         return;
     }
@@ -98,8 +103,26 @@ async function execute(interaction) {
         : interaction.user.displayName;
     const username = interaction.user.username;
     const userId = interaction.user.id;
+    // 7. Check for duplicate leave (overlapping dates with same type)
+    const duplicateLeave = await dbService_1.dbService.checkDuplicateLeave(userId, isoStart, isoEnd, leaveType);
+    if (duplicateLeave) {
+        const friendlyDuplicateStart = (0, dateUtils_1.formatToThaiFriendly)(duplicateLeave.startDate);
+        const friendlyDuplicateEnd = (0, dateUtils_1.formatToThaiFriendly)(duplicateLeave.endDate);
+        const duplicateEmbed = new discord_js_1.EmbedBuilder()
+            .setColor("#f97316") // Orange warning
+            .setTitle("⚠️ การลาซ้ำ!")
+            .setDescription(`คุณมีการลา**${leaveType}**ในช่วงเวลาที่ทับซ้อนกันแล้ว\n\n❌ ไม่สามารถลาซ้ำในวันเดิมหรือช่วงเวลาที่ทับซ้อนกับประเภทเดียวกันได้`)
+            .addFields({
+            name: "📅 วันที่มีการลาสอบแล้ว",
+            value: duplicateLeave.startDate === duplicateLeave.endDate
+                ? friendlyDuplicateStart
+                : `${friendlyDuplicateStart} ถึง ${friendlyDuplicateEnd}`,
+        }, { name: "🏷️ ประเภท", value: duplicateLeave.leaveType })
+            .setFooter({ text: "บอทลางานเกงการ์ 😈" });
+        return interaction.editReply({ embeds: [duplicateEmbed] });
+    }
     try {
-        // 6. Save Leave entry to database
+        // 8. Save Leave entry to database
         const addedLeave = await dbService_1.dbService.addLeave({
             userId,
             username,
@@ -167,17 +190,33 @@ async function execute(interaction) {
             .setDescription("⚠️ **อย่าลืมลาในระบบ HR ด้วยนะ!**")
             .setFooter({ text: "😈 ซิงก์เข้าระบบปฏิทินของทีมและแดชบอร์ดอัตโนมัติ" })
             .setTimestamp();
-        await interaction.editReply({ embeds: [successEmbed] });
+        try {
+            await interaction.editReply({ embeds: [successEmbed] });
+        }
+        catch (editErr) {
+            if (editErr?.name === "AbortError" || editErr?.code === 10062) {
+                console.warn("⚠️ Could not send success message (interaction expired):", editErr.message);
+            }
+            else {
+                console.error("Error sending success response:", editErr);
+            }
+        }
     }
     catch (err) {
-        if (err?.code === 10062)
-            return; // Silent return if interaction already expired globally
+        if (err?.code === 10062 || err?.name === "AbortError") {
+            console.warn("⚠️ Interaction expired during processing:", err.message);
+            return;
+        }
         console.error("Error saving leave from /ลายาว:", err);
         try {
             await interaction.editReply({
                 content: "⚠️ มีข้อผิดพลาดในระบบฐานข้อมูล ไม่สามารถบันทึกวันลาได้ กรุณาติดต่อผู้ดูแลระบบ",
             });
         }
-        catch (ignore) { }
+        catch (editErr) {
+            if (editErr?.name !== "AbortError" && editErr?.code !== 10062) {
+                console.error("Failed to send error message:", editErr);
+            }
+        }
     }
 }

@@ -1,71 +1,37 @@
-import * as nodemailer from "nodemailer";
+import * as dotenv from "dotenv";
 import { Leave } from "./dbService";
 
+dotenv.config();
+
 export class EmailService {
-  private host: string;
-  private port: number;
-  private user: string;
-  private pass: string;
-  private from: string;
-  private recipient: string;
+  private brevoApiKey: string;
+  private brevoSenderEmail: string;
+  private brevoRecipientEmail: string;
 
   constructor() {
-    this.host = process.env.SMTP_HOST || "";
-    this.port = parseInt(process.env.SMTP_PORT || "587", 10);
-    this.user = process.env.SMTP_USER || "";
-
-    const rawPass = process.env.SMTP_PASS || "";
-    this.pass = this.decodeBase64OrPlain(rawPass);
-
-    this.from = process.env.SMTP_FROM || this.user;
-    this.recipient = process.env.SMTP_TO || "";
-  }
-
-  private decodeBase64OrPlain(rawPass: string): string {
-    if (!rawPass) return "";
-
-    const trimmed = rawPass.trim();
-    const base64Regex = /^[A-Za-z0-9+/]+={0,2}$/;
-    if (trimmed.length % 4 !== 0 || !base64Regex.test(trimmed)) {
-      return trimmed;
-    }
-
-    const decoded = Buffer.from(trimmed, "base64").toString("utf-8");
-    const reencoded = Buffer.from(decoded, "utf-8")
-      .toString("base64")
-      .replace(/=+$/, "");
-    const normalized = trimmed.replace(/=+$/, "");
-
-    return reencoded === normalized ? decoded : trimmed;
+    this.brevoApiKey = process.env.BREVO_API_KEY || "";
+    this.brevoSenderEmail = process.env.BREVO_SENDER_EMAIL || "";
+    this.brevoRecipientEmail = process.env.SMTP_TO || ""; // Recipient stays the same
   }
 
   /**
-   * Checks if SMTP email dispatching is configured.
+   * Checks if email dispatching is configured (using Brevo API).
    */
   public isConfigured(): boolean {
-    return !!(this.host && this.user && this.pass && this.recipient);
+    return !!(
+      this.brevoApiKey &&
+      this.brevoSenderEmail &&
+      this.brevoRecipientEmail
+    );
   }
 
   /**
-   * Dispatches a structured JSON-bodied email to trigger the Microsoft Power Automate workflow.
+   * Dispatches a structured JSON-bodied email via Brevo API to trigger Microsoft Power Automate workflow.
    */
   public async sendLeaveEmail(leave: Leave): Promise<boolean> {
     if (!this.isConfigured()) {
       return false; // Silently bypass if not configured
     }
-
-    const transporter = nodemailer.createTransport({
-      host: this.host,
-      port: this.port,
-      secure: this.port === 465, // True for 465, false for other ports like 587
-      auth: {
-        user: this.user,
-        pass: this.pass,
-      },
-      tls: {
-        rejectUnauthorized: false, // Prevents certificate self-signed validation blocks
-      },
-    });
 
     const subject = `[GengarLeaveBot] Leave Request - ${leave.displayName || leave.username}`;
 
@@ -115,25 +81,54 @@ export class EmailService {
       createdAt: leave.createdAt,
     };
 
-    const mailOptions = {
-      from: `"${leave.displayName || "Gengar Bot"}" <${this.from}>`,
-      to: this.recipient,
-      subject: subject,
-      text: JSON.stringify(jsonPayload, null, 2), // Send as raw JSON in plain text
-    };
+    const mailBody = JSON.stringify(jsonPayload, null, 2);
 
     try {
-      const info = await transporter.sendMail(mailOptions);
-      console.log("✅ [Email Dispatch] SMTP sendMail result:", info);
+      const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "api-key": this.brevoApiKey,
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          sender: {
+            name: leave.displayName || "Gengar Bot",
+            email: this.brevoSenderEmail,
+          },
+          to: [
+            {
+              email: this.brevoRecipientEmail,
+              name: "Leave System",
+            },
+          ],
+          subject: subject,
+          textContent: mailBody,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error(
+          "❌ [Email Dispatch] Brevo API error:",
+          response.status,
+          errorData,
+        );
+        return false;
+      }
+
+      const result = await response.json();
+      console.log("✅ [Email Dispatch] Brevo API response:", result);
       return true;
     } catch (err: any) {
       console.error(
-        "❌ [Email Dispatch] Failed to send leave JSON email via SMTP:",
+        "❌ [Email Dispatch] Failed to send leave email via Brevo API:",
         err?.message || err,
       );
-      if (err?.response) {
-        console.error("❌ [Email Dispatch] SMTP response:", err.response);
-      }
+      console.error(
+        "❌ [Email Dispatch] Full error:",
+        JSON.stringify(err, null, 2),
+      );
       return false;
     }
   }
