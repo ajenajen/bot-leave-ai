@@ -11,7 +11,7 @@
   --gengar-neon: #a855f7;
   --text-main: #f3f4f6;
   --text-muted: #9ca3af;
-  
+
   --sick-color: #f87171;
   --vacation-color: #2dd4bf;
   --personal-color: #fbbf24;
@@ -26,7 +26,7 @@
 }
 
 body {
-  font-family: 'Sarabun', 'Chakra Petch', sans-serif;
+  font-family: "Sarabun", "Chakra Petch", sans-serif;
   background-color: var(--bg-color);
   color: var(--text-main);
   min-height: 100vh;
@@ -42,9 +42,17 @@ body {
   width: 100%;
   height: 100%;
   z-index: -1;
-  background: 
-    radial-gradient(circle at 10% 20%, rgba(109, 40, 217, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+  background:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(109, 40, 217, 0.15) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(168, 85, 247, 0.12) 0%,
+      transparent 40%
+    ),
     linear-gradient(135deg, #090514 0%, #110824 100%);
 }
 
@@ -83,12 +91,17 @@ body {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 .title-sub h1 {
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-size: 1.8rem;
   font-weight: 700;
   background: linear-gradient(135deg, #f3f4f6 30%, var(--gengar-neon) 100%);
@@ -186,7 +199,9 @@ body {
   border-radius: 20px;
   padding: 1.8rem;
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .card:hover {
@@ -208,7 +223,7 @@ body {
 }
 
 .card-header h2 {
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-size: 1.3rem;
   font-weight: 600;
   color: #fff;
@@ -289,7 +304,7 @@ code {
 }
 
 .code-box::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -299,7 +314,7 @@ code {
 }
 
 .code-text {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   font-size: 0.82rem;
   color: #50fa7b;
   word-break: break-all;
@@ -349,7 +364,7 @@ code {
 
 .param-detail code {
   font-size: 0.72rem;
-  background-color: rgba(255,255,255,0.05);
+  background-color: rgba(255, 255, 255, 0.05);
   color: var(--text-main);
   border: none;
 }
@@ -410,7 +425,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
 }
 
 .badge-header {
@@ -440,10 +455,10 @@ code {
 .badge-reason {
   font-size: 0.8rem;
   color: var(--text-main);
-  background: rgba(0,0,0,0.2);
+  background: rgba(0, 0, 0, 0.2);
   padding: 0.3rem 0.5rem;
   border-radius: 4px;
-  border-left: 2px solid rgba(255,255,255,0.15);
+  border-left: 2px solid rgba(255, 255, 255, 0.15);
   font-style: italic;
 }
 
@@ -492,7 +507,6 @@ code {
   background: rgba(56, 189, 248, 0.2);
   color: #bae6fd;
 }
-
 
 /* LEAVES TABLE & DASHBOARD */
 .dashboard-header {
@@ -546,11 +560,15 @@ code {
   grid-template-columns: repeat(7, 1fr);
   gap: 0.4rem;
   margin-top: 1rem;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .calendar-day-header {
   text-align: center;
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-weight: 600;
   font-size: 0.78rem;
   color: #c084fc;
@@ -565,6 +583,7 @@ code {
   border: 1px solid rgba(255, 255, 255, 0.02);
   border-radius: 8px;
   min-height: 80px;
+  min-width: 60px;
   padding: 0.4rem;
   position: relative;
   display: flex;
@@ -585,7 +604,7 @@ code {
 }
 
 .calendar-day-number {
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-muted);
@@ -667,17 +686,22 @@ code {
 }
 
 /* TABLE CELLS SYMMETRY */
-.leaves-table th, .leaves-table td {
+.leaves-table th,
+.leaves-table td {
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
 }
 
 /* Symmetric column alignments */
-.leaves-table th:nth-child(2), .leaves-table td:nth-child(2),
-.leaves-table th:nth-child(3), .leaves-table td:nth-child(3),
-.leaves-table th:nth-child(4), .leaves-table td:nth-child(4),
-.leaves-table th:nth-child(5), .leaves-table td:nth-child(5) {
+.leaves-table th:nth-child(2),
+.leaves-table td:nth-child(2),
+.leaves-table th:nth-child(3),
+.leaves-table td:nth-child(3),
+.leaves-table th:nth-child(4),
+.leaves-table td:nth-child(4),
+.leaves-table th:nth-child(5),
+.leaves-table td:nth-child(5) {
   text-align: center;
 }
 
@@ -757,7 +781,7 @@ code {
 .leaves-table th {
   background-color: rgba(109, 40, 217, 0.2);
   color: #e9d5ff;
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-weight: 600;
   padding: 0.9rem 1.2rem;
   border-bottom: 2px solid rgba(168, 85, 247, 0.2);
@@ -864,7 +888,7 @@ code {
 }
 
 .date-cell {
-  font-family: 'Chakra Petch', sans-serif;
+  font-family: "Chakra Petch", sans-serif;
   font-weight: 500;
 }
 
@@ -878,7 +902,9 @@ code {
 }
 
 /* PLACEHOLDERS & ERRORS */
-.loading-cell, .empty-cell, .error-cell {
+.loading-cell,
+.empty-cell,
+.error-cell {
   text-align: center;
   padding: 3rem !important;
   color: var(--text-muted);
@@ -929,4 +955,210 @@ code {
 
 .toast.show {
   transform: translateX(0);
+}
+
+/* ===== MODAL STYLES ===== */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+
+.modal-content {
+  position: relative;
+  z-index: 2001;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  color: #fff;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ===== RESPONSIVE FIXES ===== */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .app-header {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .header-right {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.8rem !important;
+  }
+
+  .api-config {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  #api-base-input {
+    width: 100% !important;
+  }
+
+  .status-indicator {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .gengar-emoji {
+    font-size: 2rem;
+  }
+
+  .title-sub h1 {
+    font-size: 1.3rem;
+  }
+
+  .subtitle {
+    font-size: 0.7rem;
+  }
+
+  /* TABLE RESPONSIVE */
+  .leaves-table {
+    font-size: 0.75rem !important;
+  }
+
+  .leaves-table th,
+  .leaves-table td {
+    padding: 0.5rem 0.3rem !important;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .user-avatar {
+    margin-right: 0.4rem;
+  }
+
+  /* FILTERS RESPONSIVE */
+  .filters-row {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .search-box,
+  .select-box {
+    width: 100%;
+  }
+
+  /* MODAL RESPONSIVE */
+  .modal-content {
+    width: 95%;
+    max-width: none;
+  }
+
+  .modal-header,
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-header h3 {
+    font-size: 1rem !important;
+  }
+
+  /* CALENDAR RESPONSIVE */
+  .calendar-nav {
+    width: 100%;
+  }
+
+  #calendar-month-label {
+    .calendar-day-cell {
+      min-height: 60px;
+      min-width: 50px;
+      padding: 0.3rem;
+    }
+
+    .calendar-indicator-dot {
+      font-size: 0.55rem;
+      padding: 0.05rem 0.2rem;
+    }
+    min-width: 100px !important;
+  }
+
+  .toast-container {
+    bottom: 1rem;
+    right: 1rem;
+  }
+
+  .toast {
+    min-width: 200px !important;
+    padding: 0.8rem 1rem !important;
+    font-size: 0.75rem !important;
+  }
 }

@@ -2,7 +2,11 @@ import express from "express";
 import * as path from "path";
 import * as XLSX from "xlsx";
 import { dbService } from "../services/dbService";
-import { isoToThaiDisplay, getDurationDays, formatToThaiFriendly } from "../utils/dateUtils";
+import {
+  formatToThaiFriendly,
+  getDurationDays,
+  isoToThaiDisplay,
+} from "../utils/dateUtils";
 
 const app = express();
 
@@ -11,7 +15,10 @@ app.use(express.json());
 // Enable CORS for all routes (essential for GCS Static Bucket / Netlify to fetch from GCP Cloud Run)
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS",
+  );
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   // Handle preflight OPTIONS requests
   if (req.method === "OPTIONS") {
@@ -38,6 +45,34 @@ app.get("/api/leaves", async (req, res) => {
 });
 
 /**
+ * API: Delete a leave entry by ID with password protection
+ */
+app.delete("/api/leaves/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { password } = req.body;
+
+    // Password validation (hardcoded for now)
+    if (password !== "123456") {
+      console.warn(`🚫 DELETE /api/leaves/${id} - Invalid password attempt`);
+      return res.status(401).json({ error: "Invalid password" });
+    }
+
+    const deleted = await dbService.deleteLeave(id);
+    if (!deleted) {
+      console.warn(`🚫 DELETE /api/leaves/${id} - Leave record not found`);
+      return res.status(404).json({ error: "Leave record not found" });
+    }
+
+    console.log(`✅ DELETE /api/leaves/${id} - Leave deleted successfully`);
+    res.json({ success: true, message: "Leave deleted successfully" });
+  } catch (err) {
+    console.error("API error deleting leave:", err);
+    res.status(500).json({ error: "ไม่สามารถลบวันลาได้" });
+  }
+});
+
+/**
  * API: Export leave entries to an Excel sheet.
  * Creates an 'Overview' tab compiling all leaves, and a separate tab (worksheet) for each individual person.
  */
@@ -55,12 +90,18 @@ app.get("/api/leaves/export", async (req, res) => {
       "ชื่อผู้ใช้ Discord": l.username,
       ชื่อผู้ลา: l.displayName,
       ประเภทคำสั่ง: l.commandType,
-      "วันที่เริ่มต้น": isoToThaiDisplay(l.startDate),
-      "วันที่สิ้นสุด": isoToThaiDisplay(l.endDate),
-      ระยะเวลา: l.commandType === "/ลา" ? l.period : `${getDurationDays(l.startDate, l.endDate)} วัน`,
-      "ประเภทการลา": l.leaveType,
-      "เหตุผลเพิ่มเติม": l.reason || "-",
-      "เวลาที่ทำรายการ": formatToThaiFriendly(l.createdAt.substring(0, 10)) + " " + new Date(l.createdAt).toLocaleTimeString("th-TH"),
+      วันที่เริ่มต้น: isoToThaiDisplay(l.startDate),
+      วันที่สิ้นสุด: isoToThaiDisplay(l.endDate),
+      ระยะเวลา:
+        l.commandType === "/ลา"
+          ? l.period
+          : `${getDurationDays(l.startDate, l.endDate)} วัน`,
+      ประเภทการลา: l.leaveType,
+      เหตุผลเพิ่มเติม: l.reason || "-",
+      เวลาที่ทำรายการ:
+        formatToThaiFriendly(l.createdAt.substring(0, 10)) +
+        " " +
+        new Date(l.createdAt).toLocaleTimeString("th-TH"),
     }));
 
     const wsOverview = XLSX.utils.json_to_sheet(overviewData);
@@ -80,12 +121,15 @@ app.get("/api/leaves/export", async (req, res) => {
     for (const [employeeName, empLeaves] of Object.entries(leavesByEmployee)) {
       const empData = empLeaves.map((l) => ({
         ประเภทคำสั่ง: l.commandType,
-        "วันที่เริ่มต้น": isoToThaiDisplay(l.startDate),
-        "วันที่สิ้นสุด": isoToThaiDisplay(l.endDate),
-        ระยะเวลา: l.commandType === "/ลา" ? l.period : `${getDurationDays(l.startDate, l.endDate)} วัน`,
-        "ประเภทการลา": l.leaveType,
-        "เหตุผลเพิ่มเติม": l.reason || "-",
-        "เวลาที่ทำรายการ": formatToThaiFriendly(l.createdAt.substring(0, 10)),
+        วันที่เริ่มต้น: isoToThaiDisplay(l.startDate),
+        วันที่สิ้นสุด: isoToThaiDisplay(l.endDate),
+        ระยะเวลา:
+          l.commandType === "/ลา"
+            ? l.period
+            : `${getDurationDays(l.startDate, l.endDate)} วัน`,
+        ประเภทการลา: l.leaveType,
+        เหตุผลเพิ่มเติม: l.reason || "-",
+        เวลาที่ทำรายการ: formatToThaiFriendly(l.createdAt.substring(0, 10)),
       }));
 
       const wsEmp = XLSX.utils.json_to_sheet(empData);
@@ -104,12 +148,18 @@ app.get("/api/leaves/export", async (req, res) => {
     }
 
     // Write Excel workbook to binary buffer
-    const excelBuffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+    const excelBuffer = XLSX.write(wb, {
+      type: "buffer",
+      bookType: "xlsx",
+    }) as Buffer;
 
     // Send file response
     const filename = `leaves_export_${Date.now()}.xlsx`;
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
     res.send(excelBuffer);
   } catch (err) {
     console.error("Excel generation error:", err);

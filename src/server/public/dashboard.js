@@ -11,11 +11,14 @@ window.addEventListener("DOMContentLoaded", () => {
 
 function copyToClipboard(elementId) {
   const text = document.getElementById(elementId).innerText;
-  navigator.clipboard.writeText(text).then(() => {
-    showToast("Command copied to clipboard! 👾");
-  }).catch(err => {
-    console.error("Could not copy text: ", err);
-  });
+  navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      showToast("Command copied to clipboard! 👾");
+    })
+    .catch((err) => {
+      console.error("Could not copy text: ", err);
+    });
 }
 
 function showToast(message) {
@@ -24,7 +27,7 @@ function showToast(message) {
   toast.className = "toast";
   toast.innerText = message;
   container.appendChild(toast);
-  
+
   setTimeout(() => {
     toast.classList.add("show");
   }, 50);
@@ -45,11 +48,13 @@ function saveApiBase() {
 
 async function fetchLeaves() {
   try {
-    const defaultApi = "https://gengar-leave-bot-735469781921.asia-southeast1.run.app";
-    const apiBase = localStorage.getItem("gengar_api_base") !== null 
-      ? localStorage.getItem("gengar_api_base") 
-      : defaultApi;
-    
+    const defaultApi =
+      "https://gengar-leave-bot-735469781921.asia-southeast1.run.app";
+    const apiBase =
+      localStorage.getItem("gengar_api_base") !== null
+        ? localStorage.getItem("gengar_api_base")
+        : defaultApi;
+
     document.getElementById("api-base-input").value = apiBase;
 
     const excelBtn = document.querySelector(".excel-btn");
@@ -60,13 +65,13 @@ async function fetchLeaves() {
     const response = await fetch(`${apiBase}/api/leaves`);
     if (!response.ok) throw new Error("Network response not ok");
     leavesData = await response.json();
-    
+
     renderDashboard();
   } catch (err) {
     console.error("Error loading leaves:", err);
     document.getElementById("leaves-tbody").innerHTML = `
       <tr>
-        <td colspan="6" class="error-cell">⚠️ Unable to fetch leaves. Please verify your API Link connection.</td>
+        <td colspan="7" class="error-cell">⚠️ Unable to fetch leaves. Please verify your API Link connection.</td>
       </tr>
     `;
     document.getElementById("today-container").innerHTML = `
@@ -113,7 +118,7 @@ function populateUserFilter() {
   const currentValue = userFilter.value;
 
   const uniqueUsers = Array.from(
-    new Set(leavesData.map((l) => l.displayName || l.username))
+    new Set(leavesData.map((l) => l.displayName || l.username)),
   ).sort();
 
   userFilter.innerHTML = '<option value="ALL">All Team Members</option>';
@@ -133,7 +138,9 @@ function populateUserFilter() {
 
 function renderTodayLeaves() {
   const todayContainer = document.getElementById("today-container");
-  const activeLeaves = leavesData.filter(l => isLeaveActiveToday(l.startDate, l.endDate));
+  const activeLeaves = leavesData.filter((l) =>
+    isLeaveActiveToday(l.startDate, l.endDate),
+  );
 
   if (activeLeaves.length === 0) {
     todayContainer.innerHTML = `
@@ -146,13 +153,14 @@ function renderTodayLeaves() {
   }
 
   todayContainer.innerHTML = "";
-  activeLeaves.forEach(leave => {
+  activeLeaves.forEach((leave) => {
     const leaveTypeClass = getLeaveTypeClass(leave.leaveType);
     const englishLeaveType = translateLeaveType(leave.leaveType);
-    const durationText = leave.commandType === "/ลา" 
-      ? translatePeriod(leave.period) 
-      : `Continuous Leave (${calculateDays(leave.startDate, leave.endDate)} Days)`;
-    
+    const durationText =
+      leave.commandType === "/ลา"
+        ? translatePeriod(leave.period)
+        : `Continuous Leave (${calculateDays(leave.startDate, leave.endDate)} Days)`;
+
     const card = document.createElement("div");
     card.className = `today-leave-badge ${leaveTypeClass}`;
     card.innerHTML = `
@@ -174,30 +182,32 @@ function renderTable(data) {
   if (data.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="6" class="empty-cell">📭 No leave records found.</td>
+        <td colspan="7" class="empty-cell">📭 No leave records found.</td>
       </tr>
     `;
     return;
   }
 
   tbody.innerHTML = "";
-  data.forEach(l => {
+  data.forEach((l) => {
     const tr = document.createElement("tr");
-    
+
     if (isLeaveActiveToday(l.startDate, l.endDate)) {
       tr.className = "row-active-today";
     }
 
     const leaveTypeClass = getLeaveTypeClass(l.leaveType);
     const englishLeaveType = translateLeaveType(l.leaveType);
-    
-    const dateRangeText = l.commandType === "/ลา" 
-      ? formatIsoDate(l.startDate) 
-      : `${formatIsoDate(l.startDate)} - ${formatIsoDate(l.endDate)}`;
-      
-    const durationText = l.commandType === "/ลา" 
-      ? translatePeriod(l.period) 
-      : `${calculateDays(l.startDate, l.endDate)} Days`;
+
+    const dateRangeText =
+      l.commandType === "/ลา"
+        ? formatIsoDate(l.startDate)
+        : `${formatIsoDate(l.startDate)} - ${formatIsoDate(l.endDate)}`;
+
+    const durationText =
+      l.commandType === "/ลา"
+        ? translatePeriod(l.period)
+        : `${calculateDays(l.startDate, l.endDate)} Days`;
 
     tr.innerHTML = `
       <td>
@@ -213,7 +223,11 @@ function renderTable(data) {
       <td class="date-cell">${escapeHTML(dateRangeText)}</td>
       <td>${escapeHTML(durationText)}</td>
       <td><span class="leave-type-pill ${leaveTypeClass}">${escapeHTML(englishLeaveType)}</span></td>
-      <td class="reason-cell" title="${escapeHTML(l.reason || '-')}">${escapeHTML(l.reason || "-")}</td>
+      <td class="reason-cell" title="${escapeHTML(l.reason || "-")}">${escapeHTML(l.reason || "-")}</td>
+      <td style="text-align: center;">
+        <button onclick="openDeleteModal('${l.id}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem; padding: 0.3rem 0.5rem; border-radius: 4px; transition: all 0.2s;" title="Delete leave"
+          onmouseover="this.style.background='rgba(239,68,68,0.1)'" onmouseout="this.style.background='transparent'" ontouchstart="this.style.background='rgba(239,68,68,0.1)'" ontouchend="this.style.background='transparent'">🗑️</button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -224,7 +238,7 @@ function filterLeaves() {
   const typeFilter = document.getElementById("type-filter").value;
   const userFilter = document.getElementById("user-filter").value;
 
-  const filtered = leavesData.filter(l => {
+  const filtered = leavesData.filter((l) => {
     const employeeName = l.displayName || l.username || "";
     const matchesUser = userFilter === "ALL" || employeeName === userFilter;
     const matchesType = typeFilter === "ALL" || l.leaveType === typeFilter;
@@ -232,19 +246,27 @@ function filterLeaves() {
     const englishLeaveType = translateLeaveType(l.leaveType);
     const formattedStart = formatIsoDate(l.startDate);
     const formattedEnd = formatIsoDate(l.endDate);
-    const dateRangeText = l.commandType === "/ลา" ? formattedStart : `${formattedStart} ${formattedEnd}`;
-    const durationText = l.commandType === "/ลา" ? translatePeriod(l.period) : `${calculateDays(l.startDate, l.endDate)} Days`;
+    const dateRangeText =
+      l.commandType === "/ลา"
+        ? formattedStart
+        : `${formattedStart} ${formattedEnd}`;
+    const durationText =
+      l.commandType === "/ลา"
+        ? translatePeriod(l.period)
+        : `${calculateDays(l.startDate, l.endDate)} Days`;
 
-    const matchesSearch = !searchVal || [
-      employeeName,
-      l.username,
-      l.commandType,
-      l.leaveType,
-      englishLeaveType,
-      dateRangeText,
-      durationText,
-      l.reason
-    ].some(val => (val || "").toLowerCase().includes(searchVal));
+    const matchesSearch =
+      !searchVal ||
+      [
+        employeeName,
+        l.username,
+        l.commandType,
+        l.leaveType,
+        englishLeaveType,
+        dateRangeText,
+        durationText,
+        l.reason,
+      ].some((val) => (val || "").toLowerCase().includes(searchVal));
 
     return matchesUser && matchesType && matchesSearch;
   });
@@ -260,15 +282,25 @@ function renderCalendar() {
   const month = currentCalendarDate.getMonth();
 
   const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ];
   monthLabel.textContent = `${monthNames[month]} ${year}`;
 
   calendarContainer.innerHTML = "";
 
   const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  daysOfWeek.forEach(day => {
+  daysOfWeek.forEach((day) => {
     const dayHeader = document.createElement("div");
     dayHeader.className = "calendar-day-header";
     dayHeader.textContent = day;
@@ -287,11 +319,15 @@ function renderCalendar() {
   for (let day = 1; day <= totalDays; day++) {
     const dayCell = document.createElement("div");
     dayCell.className = "calendar-day-cell";
-    
+
     const dateString = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    
+
     const today = new Date();
-    if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+    if (
+      day === today.getDate() &&
+      month === today.getMonth() &&
+      year === today.getFullYear()
+    ) {
       dayCell.classList.add("calendar-today");
     }
 
@@ -300,32 +336,32 @@ function renderCalendar() {
     dayNum.textContent = day;
     dayCell.appendChild(dayNum);
 
-    const leavesOnThisDay = leavesData.filter(l => {
+    const leavesOnThisDay = leavesData.filter((l) => {
       const start = new Date(l.startDate);
-      start.setHours(0,0,0,0);
+      start.setHours(0, 0, 0, 0);
       const end = new Date(l.endDate);
-      end.setHours(0,0,0,0);
+      end.setHours(0, 0, 0, 0);
       const current = new Date(dateString);
-      current.setHours(0,0,0,0);
+      current.setHours(0, 0, 0, 0);
       return current >= start && current <= end;
     });
 
     if (leavesOnThisDay.length > 0) {
       dayCell.classList.add("calendar-has-leave");
-      
+
       const indicatorsContainer = document.createElement("div");
       indicatorsContainer.className = "calendar-leave-indicators";
 
-      leavesOnThisDay.forEach(l => {
+      leavesOnThisDay.forEach((l) => {
         const ind = document.createElement("div");
         const leaveTypeClass = getLeaveTypeClass(l.leaveType);
         ind.className = `calendar-indicator-dot ${leaveTypeClass}`;
-        
+
         const displayName = l.displayName || l.username || "";
         const shortName = displayName.split(" ")[0].substring(0, 8);
         ind.textContent = `${shortName} (${translateLeaveTypeShort(l.leaveType)})`;
         ind.title = `${displayName}: ${translateLeaveType(l.leaveType)} (${l.commandType === "/ลา" ? l.period : "Continuous"})`;
-        
+
         indicatorsContainer.appendChild(ind);
       });
       dayCell.appendChild(indicatorsContainer);
@@ -346,52 +382,136 @@ function nextMonth() {
 }
 
 function getLeaveTypeClass(type) {
-  switch(type) {
-    case "ลาป่วย": return "type-sick";
-    case "ลาพักร้อน": return "type-vacation";
-    case "ลากิจ": return "type-personal";
-    case "ลาอบรม": return "type-training";
-    case "ลาอื่นๆ": return "type-other";
-    default: return "";
+  switch (type) {
+    case "ลาป่วย":
+      return "type-sick";
+    case "ลาพักร้อน":
+      return "type-vacation";
+    case "ลากิจ":
+      return "type-personal";
+    case "ลาอบรม":
+      return "type-training";
+    case "ลาอื่นๆ":
+      return "type-other";
+    default:
+      return "";
   }
 }
 
 function translateLeaveType(type) {
-  switch(type) {
-    case "ลาป่วย": return "Sick Leave";
-    case "ลาพักร้อน": return "Vacation";
-    case "ลากิจ": return "Personal Leave";
-    case "ลาอบรม": return "Training";
-    case "ลาอื่นๆ": return "Other Leave";
-    default: return type;
+  switch (type) {
+    case "ลาป่วย":
+      return "Sick Leave";
+    case "ลาพักร้อน":
+      return "Vacation";
+    case "ลากิจ":
+      return "Personal Leave";
+    case "ลาอบรม":
+      return "Training";
+    case "ลาอื่นๆ":
+      return "Other Leave";
+    default:
+      return type;
   }
 }
 
 function translateLeaveTypeShort(type) {
-  switch(type) {
-    case "ลาป่วย": return "Sick";
-    case "ลาพักร้อน": return "Vac";
-    case "ลากิจ": return "Pers";
-    case "ลาอบรม": return "Train";
-    case "ลาอื่นๆ": return "Other";
-    default: return type;
+  switch (type) {
+    case "ลาป่วย":
+      return "Sick";
+    case "ลาพักร้อน":
+      return "Vac";
+    case "ลากิจ":
+      return "Pers";
+    case "ลาอบรม":
+      return "Train";
+    case "ลาอื่นๆ":
+      return "Other";
+    default:
+      return type;
   }
 }
 
 function translatePeriod(period) {
-  switch(type = period) {
-    case "เต็มวัน": return "Full Day";
-    case "ครึ่งวันเช้า": return "Half Day (Morning)";
-    case "ครึ่งวันหลัง": return "Half Day (Afternoon)";
-    default: return period;
+  switch ((type = period)) {
+    case "เต็มวัน":
+      return "Full Day";
+    case "ครึ่งวันเช้า":
+      return "Half Day (Morning)";
+    case "ครึ่งวันหลัง":
+      return "Half Day (Afternoon)";
+    default:
+      return period;
   }
 }
 
 function escapeHTML(str) {
   if (!str) return "";
-  return str.replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// ====== DELETE FUNCTIONALITY ======
+let pendingDeleteId = null;
+
+function openDeleteModal(leaveId) {
+  pendingDeleteId = leaveId;
+  document.getElementById("delete-modal").style.display = "flex";
+  document.getElementById("delete-password").value = "";
+  document.getElementById("delete-password").focus();
+}
+
+function closeDeleteModal() {
+  document.getElementById("delete-modal").style.display = "none";
+  pendingDeleteId = null;
+  document.getElementById("delete-password").value = "";
+}
+
+async function confirmDeleteLeave() {
+  if (!pendingDeleteId) {
+    showToast("❌ No leave ID selected");
+    return;
+  }
+
+  const password = document.getElementById("delete-password").value;
+  if (!password) {
+    showToast("⚠️ Please enter the password");
+    return;
+  }
+
+  try {
+    const defaultApi =
+      "https://gengar-leave-bot-735469781921.asia-southeast1.run.app";
+    const apiBase = localStorage.getItem("gengar_api_base") || defaultApi;
+
+    const response = await fetch(`${apiBase}/api/leaves/${pendingDeleteId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        showToast("❌ Invalid password");
+      } else if (response.status === 404) {
+        showToast("❌ Leave record not found");
+      } else {
+        showToast(`❌ ${data.error || "Delete failed"}`);
+      }
+      return;
+    }
+
+    showToast("✅ Leave deleted successfully");
+    closeDeleteModal();
+    await fetchLeaves(); // Refresh dashboard
+  } catch (err) {
+    console.error("Error deleting leave:", err);
+    showToast("❌ Error deleting leave");
+  }
 }
