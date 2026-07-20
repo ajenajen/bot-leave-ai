@@ -10,7 +10,8 @@ export class EmailService {
 
   constructor() {
     this.brevoApiKey = process.env.BREVO_API_KEY || "";
-    this.brevoSenderEmail = process.env.BREVO_SENDER_EMAIL || "";
+    this.brevoSenderEmail =
+      process.env.BREVO_SENDER_EMAIL || process.env.SMTP_FROM || "";
     this.brevoRecipientEmail = process.env.SMTP_TO || ""; // Recipient stays the same
   }
 

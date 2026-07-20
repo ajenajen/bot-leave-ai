@@ -202,7 +202,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
           );
         } else {
           console.error(
-            `❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check your SMTP credentials.`,
+            `❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check BREVO_API_KEY, BREVO_SENDER_EMAIL, and SMTP_TO.`,
           );
         }
       } catch (emailErr) {
@@ -222,34 +222,68 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       );
     }
 
-    // 5. Create Success Embed response (Gengar Dark Purple Theme)
-    const friendlyDate = formatToThaiFriendly(isoDate);
+    const [year, month, day] = isoDate.split("-");
+    const formattedDate = `${day}/${month}/${year}`;
 
-    // Color coordination based on leave type for enhanced visual cues
-    let embedColor = "#8b5cf6"; // Purple default
-    if (leaveType === "ลาป่วย")
-      embedColor = "#ef4444"; // Red-pink
-    else if (leaveType === "ลาพักร้อน")
-      embedColor = "#2dd4bf"; // Teal
-    else if (leaveType === "ลากิจ") embedColor = "#fbbf24"; // Amber
+    // Define color based on leave type
+    const getLeaveTypeColor = (type: string): `#${string}` => {
+      switch (type) {
+        case "ลาป่วย":
+          return "#ef4444"; // Red
+        case "ลาพักร้อน":
+          return "#3b82f6"; // Blue
+        case "ลากิจ":
+          return "#f59e0b"; // Amber/Orange
+        case "ลาอบรม":
+          return "#10b981"; // Green
+        case "ลาอื่นๆ":
+          return "#6b7280"; // Gray
+        default:
+          return "#8b5cf6"; // Purple (fallback)
+      }
+    };
+
+    const getLeaveTypeEmoji = (type: string): string => {
+      switch (type) {
+        case "ลาป่วย":
+          return "🤧";
+        case "ลาพักร้อน":
+          return "🏖️";
+        case "ลากิจ":
+          return "📋";
+        case "ลาอบรม":
+          return "📚";
+        case "ลาอื่นๆ":
+          return "❓";
+        default:
+          return "📝";
+      }
+    };
 
     const successEmbed = new EmbedBuilder()
-      .setColor(embedColor as any)
-      .setTitle("👾 บันทึกวันลาสำเร็จ!")
-      .setThumbnail(interaction.user.displayAvatarURL() || null)
+      .setColor(getLeaveTypeColor(leaveType))
+      .setTitle(`✅ บันทึกข้อมูลการลาเรียบร้อยแล้ว!`)
+      .setDescription(
+        `${getLeaveTypeEmoji(leaveType)} การลา**${leaveType}**ของคุณบันทึกเข้าระบบแล้ว`,
+      )
       .addFields(
         {
-          name: "👤 ผู้ลา",
-          value: `**${displayName}** (@${username})`,
+          name: "👤 ผู้ขอลา",
+          value: `${displayName} (@${username})`,
           inline: true,
         },
-        { name: "🏷️ ประเภท", value: leaveType, inline: false },
-        { name: "📅 วันที่ลา", value: friendlyDate, inline: true },
-        { name: "⏱️ ช่วงเวลา", value: period, inline: true },
-        { name: "💬 เหตุผลเพิ่มเติม", value: reason || "-", inline: false },
+        { name: "📆 วันที่", value: formattedDate, inline: true },
+        { name: "⏱️ ช่วงเวลา", value: period, inline: false },
+        { name: "🏷️ ประเภท", value: leaveType, inline: true },
+        {
+          name: "📝 เหตุผล",
+          value: reason || "ไม่มี",
+          inline: true,
+        },
       )
-      .setDescription("⚠️ **อย่าลืมลาในระบบ HR ด้วยนะ!**")
-      .setFooter({ text: "😈 แปลงเข้าระบบปฏิทินของทีมโดยอัตโนมัติ" })
+      .setFooter({
+        text: "🕒 ระบบกำลังสร้างกิจกรรมบนปฏิทินกลาง ใช้เวลาประมาณ 5 นาที | อย่าลืมลาในระบบ HR ด้วย",
+      })
       .setTimestamp();
 
     try {

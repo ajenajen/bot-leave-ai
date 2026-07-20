@@ -22,7 +22,9 @@ export class DbService {
 
   constructor(customDbPath?: string) {
     this.dbPath =
-      customDbPath || path.join(process.cwd(), "database/leaves.json");
+      customDbPath ||
+      process.env.DB_PATH ||
+      path.join(process.cwd(), "database/leaves.json");
   }
 
   /**

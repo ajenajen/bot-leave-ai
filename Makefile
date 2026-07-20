@@ -8,6 +8,8 @@ GCP_REGION ?= asia-southeast1
 GCP_AR_REPO ?= gengar-bot-repo
 IMAGE_NAME ?= gengar-leave-bot
 GCS_BUCKET_NAME ?= gengar-static-bucket
+LEAVE_DATA_BUCKET ?= gengar-leave-data
+LEAVE_DATA_MOUNT_PATH ?= /leave-data
 
 # Display available commands
 help:
@@ -26,6 +28,7 @@ help:
 	@echo "Region     : $(GCP_REGION)"
 	@echo "AR Repo    : $(GCP_AR_REPO)"
 	@echo "GCS Bucket : gs://$(GCS_BUCKET_NAME)"
+	@echo "Leave Data : gs://$(LEAVE_DATA_BUCKET) -> $(LEAVE_DATA_MOUNT_PATH)"
 	@echo "=========================================================="
 
 install:
@@ -56,6 +59,9 @@ deploy-gcp-backend:
 		--platform managed \
 		--allow-unauthenticated \
 		--min-instances 1 \
+		--add-volume name=leave-data,type=cloud-storage,bucket=$(LEAVE_DATA_BUCKET) \
+		--add-volume-mount volume=leave-data,mount-path=$(LEAVE_DATA_MOUNT_PATH) \
+		--update-env-vars DB_PATH=$(LEAVE_DATA_MOUNT_PATH)/leaves.json \
 		--port 8080
 
 deploy-gcp-frontend:

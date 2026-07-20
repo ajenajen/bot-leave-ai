@@ -7,7 +7,6 @@ import { dbService } from "../../services/dbService";
 import { emailService } from "../../services/emailService";
 import {
   formatToThaiFriendly,
-  getDurationDays,
   isDateBefore,
   parseDateString,
 } from "../../utils/dateUtils";
@@ -208,7 +207,7 @@ export async function execute(interaction: ChatInputCommandInteraction) {
           );
         } else {
           console.error(
-            `❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check your SMTP credentials.`,
+            `❌ [Email Dispatch] Email dispatch FAILED for leave ID: ${addedLeave.id}. Check BREVO_API_KEY, BREVO_SENDER_EMAIL, and SMTP_TO.`,
           );
         }
       } catch (emailErr) {
@@ -228,39 +227,71 @@ export async function execute(interaction: ChatInputCommandInteraction) {
       );
     }
 
-    // 7. Calculate duration in days
-    const duration = getDurationDays(isoStart, isoEnd);
-    const friendlyStart = formatToThaiFriendly(isoStart);
-    const friendlyEnd = formatToThaiFriendly(isoEnd);
+    const startFriendly = formatToThaiFriendly(isoStart);
+    const endFriendly = formatToThaiFriendly(isoEnd);
+    const dateRangeText =
+      isoStart === isoEnd
+        ? `${startFriendly} (เต็มวัน)`
+        : `${startFriendly} - ${endFriendly} (เต็มวัน)`;
 
-    // Color coordination based on leave type
-    let embedColor = "#c084fc"; // Pinkish purple default for laYao
-    if (leaveType === "ลาป่วย") embedColor = "#ef4444";
-    else if (leaveType === "ลาพักร้อน") embedColor = "#2dd4bf";
-    else if (leaveType === "ลากิจ") embedColor = "#fbbf24";
+    // Define color based on leave type
+    const getLeaveTypeColor = (type: string): `#${string}` => {
+      switch (type) {
+        case "ลาป่วย":
+          return "#ef4444"; // Red
+        case "ลาพักร้อน":
+          return "#3b82f6"; // Blue
+        case "ลากิจ":
+          return "#f59e0b"; // Amber/Orange
+        case "ลาอบรม":
+          return "#10b981"; // Green
+        case "ลาอื่นๆ":
+          return "#6b7280"; // Gray
+        default:
+          return "#8b5cf6"; // Purple (fallback)
+      }
+    };
+
+    const getLeaveTypeEmoji = (type: string): string => {
+      switch (type) {
+        case "ลาป่วย":
+          return "🤧";
+        case "ลาพักร้อน":
+          return "🏖️";
+        case "ลากิจ":
+          return "📋";
+        case "ลาอบรม":
+          return "📚";
+        case "ลาอื่นๆ":
+          return "❓";
+        default:
+          return "📝";
+      }
+    };
 
     const successEmbed = new EmbedBuilder()
-      .setColor(embedColor as any)
-      .setTitle("👾 บันทึกการลาต่อเนื่องสำเร็จ!")
-      .setThumbnail(interaction.user.displayAvatarURL() || null)
+      .setColor(getLeaveTypeColor(leaveType))
+      .setTitle(`✅ บันทึกข้อมูลการลาเรียบร้อยแล้ว!`)
+      .setDescription(
+        `${getLeaveTypeEmoji(leaveType)} การลา**${leaveType}**ของคุณบันทึกเข้าระบบแล้ว`,
+      )
       .addFields(
         {
-          name: "👤 ผู้ลา",
-          value: `**${displayName}** (@${username})`,
+          name: "👤 ผู้ขอลา",
+          value: `${displayName} (@${username})`,
           inline: true,
         },
-        { name: "🏷️ ประเภท", value: leaveType, inline: false },
-        { name: "📅 วันที่เริ่มลา", value: friendlyStart, inline: true },
-        { name: "📅 วันที่สิ้นสุด", value: friendlyEnd, inline: true },
+        { name: "📆 ช่วงวันลา", value: dateRangeText, inline: true },
+        { name: "🏷️ ประเภท", value: leaveType, inline: true },
         {
-          name: "⏱️ ระยะเวลารวม",
-          value: `**${duration} วัน** (เต็มวัน)`,
-          inline: false,
+          name: "📝 เหตุผล",
+          value: reason || "ไม่มี",
+          inline: true,
         },
-        { name: "💬 เหตุผลเพิ่มเติม", value: reason || "-", inline: false },
       )
-      .setDescription("⚠️ **อย่าลืมลาในระบบ HR ด้วยนะ!**")
-      .setFooter({ text: "😈 ซิงก์เข้าระบบปฏิทินของทีมและแดชบอร์ดอัตโนมัติ" })
+      .setFooter({
+        text: "🕒 ระบบกำลังสร้างกิจกรรมบนปฏิทินกลาง ใช้เวลาประมาณ 5 นาที | อย่าลืมลาในระบบ HR ด้วย",
+      })
       .setTimestamp();
 
     try {

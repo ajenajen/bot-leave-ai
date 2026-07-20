@@ -10,22 +10,26 @@ The backend runs containerized Node.js, handling Discord WebSocket Gateway inter
 
 1. **Docker Build & Push:**
    Make sure you configure `GCP_PROJECT_ID`, `GCP_REGION`, and `GCP_AR_REPO` in the `Makefile`. Build and deploy with:
+
    ```bash
    make deploy-gcp-backend
    ```
-   *Note: Our script automatically sets `--min-instances 1` to prevent Gengar Bot from cold-starting/going offline.*
+
+   _Note: Our script automatically sets `--min-instances 1` to prevent Gengar Bot from cold-starting/going offline._
 
 2. **GCP Environment Variables Configuration:**
    Add these variables inside your **GCP Cloud Run Console -> Edit & Deploy New Revision**:
+
    ```env
    # Required
    DISCORD_TOKEN=your_discord_bot_token
    CLIENT_ID=your_discord_application_client_id
-   
+
    # Optional
    GUILD_ID=your_testing_server_id (comma-separated for multiple, e.g., ID1,ID2)
    PORT=8080
-   
+   DB_PATH=/leave-data/leaves.json
+
    # SMTP Configuration (For MS 365 / Teams Sync)
    SMTP_HOST=smtp.office365.com
    SMTP_PORT=587
@@ -33,7 +37,19 @@ The backend runs containerized Node.js, handling Discord WebSocket Gateway inter
    SMTP_PASS=your_email_password_or_app_password
    SMTP_TO=recipient_mailbox_where_flow_is_listening@company.com
    ```
-3. **Retrieve Backend URL:**
+
+   _Important: Set `DB_PATH` to a mounted persistent volume path so leave records survive redeploys._
+
+3. **Persist leaves.json across deploys (Cloud Run Volume):**
+
+   ```bash
+   # Set LEAVE_DATA_BUCKET in Makefile/env and deploy
+   make deploy-gcp-backend
+   ```
+
+   The backend deploy command mounts the existing bucket to `/leave-data` and sets `DB_PATH=/leave-data/leaves.json`.
+
+4. **Retrieve Backend URL:**
    ```bash
    gcloud run services describe gengar-leave-bot --region=asia-southeast1 --format="value(status.url)"
    ```
@@ -46,8 +62,7 @@ Host Gengar's beautiful glassmorphic dashboard on a static, high-performance GCS
 
 1. **Create & Sync Bucket:**
    ```bash
-   gcloud storage buckets create gs://your-gcs-bucket-name --location=asia-southeast1
-   # Sync static files
+   # Sync static files (bucket must already exist)
    make deploy-gcp-frontend
    ```
 2. **Configure Static Web & Public Permissions:**
@@ -62,6 +77,7 @@ Host Gengar's beautiful glassmorphic dashboard on a static, high-performance GCS
 ---
 
 ## 🔄 3. Syncing Frontend to Backend
+
 1. Open your GCS dashboard.
 2. In the **"API Link"** input box in the top-right header, paste your Cloud Run Service URL.
 3. The dashboard is now connected and syncs your leaves, calendar, and Excel export dynamically!
