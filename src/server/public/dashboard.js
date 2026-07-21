@@ -4,6 +4,20 @@
 
 let leavesData = [];
 let currentCalendarDate = new Date();
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 window.addEventListener("DOMContentLoaded", () => {
   fetchLeaves();
@@ -116,8 +130,9 @@ function isLeaveHasPassed(endDateStr) {
 
 function renderDashboard() {
   populateUserFilter();
+  populateMonthFilter();
   renderTodayLeaves();
-  renderTable(leavesData);
+  filterLeaves();
   renderCalendar();
 }
 
@@ -142,6 +157,99 @@ function populateUserFilter() {
   } else {
     userFilter.value = "ALL";
   }
+}
+
+function populateMonthFilter() {
+  const monthFilter = document.getElementById("month-filter");
+  const currentValue = monthFilter.value;
+
+  const uniqueMonths = Array.from(
+    new Set(
+      leavesData.flatMap((leave) =>
+        getLeaveMonthKeys(leave.startDate, leave.endDate),
+      ),
+    ),
+  ).sort();
+
+  monthFilter.innerHTML = '<option value="ALL">All Months</option>';
+
+  uniqueMonths.forEach((monthKey) => {
+    const option = document.createElement("option");
+    option.value = monthKey;
+    option.textContent = formatMonthKey(monthKey);
+    monthFilter.appendChild(option);
+  });
+
+  if (
+    currentValue &&
+    (currentValue === "ALL" || uniqueMonths.includes(currentValue))
+  ) {
+    monthFilter.value = currentValue;
+  } else {
+    monthFilter.value = "ALL";
+  }
+}
+
+function getLeaveMonthKeys(startDateStr, endDateStr) {
+  const start = new Date(startDateStr);
+  const end = new Date(endDateStr);
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return [];
+  }
+
+  start.setDate(1);
+  start.setHours(0, 0, 0, 0);
+  end.setDate(1);
+  end.setHours(0, 0, 0, 0);
+
+  const monthKeys = [];
+  const cursor = new Date(start);
+
+  while (cursor.getTime() <= end.getTime()) {
+    monthKeys.push(
+      `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`,
+    );
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  return monthKeys;
+}
+
+function formatMonthKey(monthKey) {
+  const [year, month] = monthKey.split("-");
+  const monthIndex = Number(month) - 1;
+
+  if (!year || Number.isNaN(monthIndex) || monthIndex < 0 || monthIndex > 11) {
+    return monthKey;
+  }
+
+  return `${MONTH_NAMES[monthIndex]} ${year}`;
+}
+
+function leaveOverlapsMonth(startDateStr, endDateStr, monthKey) {
+  if (monthKey === "ALL") {
+    return true;
+  }
+
+  const [year, month] = monthKey.split("-").map(Number);
+  if (!year || !month) {
+    return true;
+  }
+
+  const monthStart = new Date(year, month - 1, 1);
+  monthStart.setHours(0, 0, 0, 0);
+
+  const monthEnd = new Date(year, month, 0);
+  monthEnd.setHours(23, 59, 59, 999);
+
+  const leaveStart = new Date(startDateStr);
+  leaveStart.setHours(0, 0, 0, 0);
+
+  const leaveEnd = new Date(endDateStr);
+  leaveEnd.setHours(23, 59, 59, 999);
+
+  return leaveStart <= monthEnd && leaveEnd >= monthStart;
 }
 
 function renderTodayLeaves() {
@@ -244,11 +352,17 @@ function filterLeaves() {
   const searchVal = document.getElementById("search-input").value.toLowerCase();
   const typeFilter = document.getElementById("type-filter").value;
   const userFilter = document.getElementById("user-filter").value;
+  const monthFilter = document.getElementById("month-filter").value;
 
   const filtered = leavesData.filter((l) => {
     const employeeName = l.displayName || l.username || "";
     const matchesUser = userFilter === "ALL" || employeeName === userFilter;
     const matchesType = typeFilter === "ALL" || l.leaveType === typeFilter;
+    const matchesMonth = leaveOverlapsMonth(
+      l.startDate,
+      l.endDate,
+      monthFilter,
+    );
 
     const englishLeaveType = translateLeaveType(l.leaveType);
     const formattedStart = formatIsoDate(l.startDate);
@@ -273,9 +387,10 @@ function filterLeaves() {
         dateRangeText,
         durationText,
         l.reason,
+        formatMonthKey(`${l.startDate?.slice(0, 7) || ""}`),
       ].some((val) => (val || "").toLowerCase().includes(searchVal));
 
-    return matchesUser && matchesType && matchesSearch;
+    return matchesUser && matchesType && matchesMonth && matchesSearch;
   });
 
   renderTable(filtered);
@@ -288,21 +403,7 @@ function renderCalendar() {
   const year = currentCalendarDate.getFullYear();
   const month = currentCalendarDate.getMonth();
 
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-  monthLabel.textContent = `${monthNames[month]} ${year}`;
+  monthLabel.textContent = `${MONTH_NAMES[month]} ${year}`;
 
   calendarContainer.innerHTML = "";
 
