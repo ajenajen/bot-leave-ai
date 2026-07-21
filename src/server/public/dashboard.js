@@ -106,6 +106,14 @@ function isLeaveActiveToday(startDateStr, endDateStr) {
   return today.getTime() >= start.getTime() && today.getTime() <= end.getTime();
 }
 
+function isLeaveHasPassed(endDateStr) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const end = new Date(endDateStr);
+  end.setHours(0, 0, 0, 0);
+  return today.getTime() > end.getTime();
+}
+
 function renderDashboard() {
   populateUserFilter();
   renderTodayLeaves();
@@ -225,8 +233,7 @@ function renderTable(data) {
       <td><span class="leave-type-pill ${leaveTypeClass}">${escapeHTML(englishLeaveType)}</span></td>
       <td class="reason-cell" title="${escapeHTML(l.reason || "-")}">${escapeHTML(l.reason || "-")}</td>
       <td style="text-align: center;">
-        <button onclick="openDeleteModal('${l.id}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem; padding: 0.3rem 0.5rem; border-radius: 4px; transition: all 0.2s;" title="Delete leave"
-          onmouseover="this.style.background='rgba(239,68,68,0.1)'" onmouseout="this.style.background='transparent'" ontouchstart="this.style.background='rgba(239,68,68,0.1)'" ontouchend="this.style.background='transparent'">🗑️</button>
+        ${isLeaveHasPassed(l.endDate) ? `<button style="background: transparent; border: none; color: #9ca3af; cursor: not-allowed; font-size: 1.1rem; padding: 0.3rem 0.5rem; border-radius: 4px; opacity: 0.5;" title="Cannot delete past leaves" disabled>🗑️</button>` : `<button onclick="openDeleteModal('${l.id}')" style="background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem; padding: 0.3rem 0.5rem; border-radius: 4px; transition: all 0.2s;" title="Delete leave" onmouseover="this.style.background='rgba(239,68,68,0.1)'" onmouseout="this.style.background='transparent'" ontouchstart="this.style.background='rgba(239,68,68,0.1)'" ontouchend="this.style.background='transparent'">🗑️</button>`}
       </td>
     `;
     tbody.appendChild(tr);
@@ -459,6 +466,17 @@ function escapeHTML(str) {
 let pendingDeleteId = null;
 
 function openDeleteModal(leaveId) {
+  const leave = leavesData.find((l) => l.id === leaveId);
+  if (!leave) {
+    showToast("❌ Leave record not found");
+    return;
+  }
+
+  if (isLeaveHasPassed(leave.endDate)) {
+    showToast("❌ Cannot delete past leaves");
+    return;
+  }
+
   pendingDeleteId = leaveId;
   document.getElementById("delete-modal").style.display = "flex";
   document.getElementById("delete-password").value = "";
